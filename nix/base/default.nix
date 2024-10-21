@@ -249,6 +249,12 @@ fi
     # Prevent dangerous distri hosts from being contacted.
     extraHosts = "127.255.0.1 cache.nixos.org";
   };
+
+  systemd.network.netdevs."c_wg0".netdevConfig = {
+    Name = "c_wg0";
+    Kind = "tun";
+  };
+  
   services.resolved.enable = false;
 
   #### Per-program config
