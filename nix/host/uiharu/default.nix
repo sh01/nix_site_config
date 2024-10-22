@@ -5,15 +5,14 @@
     site
     (l.call ../../base/std_efi_boot.nix {structuredExtraConfig=(l.call ../bw0/kernel_conf.nix {});})
     ../../base/nox.nix
+    ../../base/hw/intel
     ../../fix
     l.ntpClient
   ]) ++ (with l.srv; [
     prom_exp_node
     wireguard
   ]);
-  #boot.loader.grub.device = "nodev";
   ### Hardware
-  hardware.cpu.intel.updateMicrocode = true;
   nix.settings.max-jobs = 2;
   
   boot = {

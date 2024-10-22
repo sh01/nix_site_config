@@ -14,13 +14,13 @@ in {
     ./hardware-configuration.nix
     (l.call ./monitoring.nix)
     ../../base/nox.nix
+    ../../base/hw/intel
     ../../fix
   ]) ++ (with l.srv; [
     wireguard
   ]);
 
   ### Boot config
-  hardware.cpu.intel.updateMicrocode = true;
   boot = {
     kernelPackages = pkgs.linuxPackagesFor (pkgs.callPackage ../../base/default_kernel.nix {structuredExtraConfig = (import ./kernel_conf.nix {inherit lib;});});
     #kernelPackages = pkgs.linuxPackagesFor (pkgs.linux_latest.override { structuredExtraConfig = (import ./kernel_conf.nix);});

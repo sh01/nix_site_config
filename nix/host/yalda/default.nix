@@ -27,13 +27,13 @@ for pa in "/home/prsw" "/home/prsw_net"; do
 done'';});
   };
   ssh_pub = (import ../../base/ssh_pub.nix).yalda;
-  ucode = callPackage ../../base/default_ucode.nix {};
 in rec {
   imports = (with l.conf; [
     default
     site
     ./hardware-configuration.nix
     ../../base/term/boot.nix
+    ../../base/hw/intel
     (l.call ../../base/term/desktop.nix)
     (l.call ../../base/term/gaming_box.nix)
     ../../base/term/game_pads.nix
@@ -46,7 +46,6 @@ in rec {
   
   boot.loader.grub.enable = false;
   boot.kernelPackages = pkgs.linuxPackagesFor (l.call ../../base/default_kernel.nix {structuredExtraConfig = (import ./kernel_conf.nix {inherit lib;});});
-  boot.initrd.prepend = lib.mkOrder 1 [ "${ucode}/intel-ucode.img" ];
   
   containers = (cont.termC ssh_pub);
     

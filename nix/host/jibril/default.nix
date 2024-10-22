@@ -11,6 +11,7 @@ in rec {
     default
     site
     ./hardware-configuration.nix
+    ../../base/hw/intel
     (l.call ../../base/term/desktop.nix)
     (l.call ../../base/std_efi_boot.nix {structuredExtraConfig=(l.call ./kernel_conf.nix {});})
     (l.call ../../base/term/gaming_box.nix)
@@ -18,7 +19,6 @@ in rec {
   ] ++ [l.srv.wireguard];
   
   ### Boot config
-  hardware.cpu.intel.updateMicrocode = true;
   nix.settings.max-jobs = 3;
   nix.settings.cores = 8;
   boot.initrd.luks.devices."root" = {
