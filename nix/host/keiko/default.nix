@@ -11,6 +11,7 @@ in {
     ./hardware-configuration.nix
     ../../base/nox.nix
     ../../fix/19_9.nix
+    ../../base/hw/intel
     l.ntpClient
   ];
 

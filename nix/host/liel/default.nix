@@ -15,6 +15,7 @@ in {
     site
     ./hardware-configuration.nix
     ../../base/nox.nix
+    ../../base/hw/intel
     ../../fix
     l.ntpClient
     (gitit "polis" 2019 8005)
@@ -30,7 +31,6 @@ in {
   ]);
 
   ### Boot config
-  hardware.cpu.intel.updateMicrocode = true;
   boot = {
     kernelParams = ["panic=1" "boot.panic_on_fail" "usb-storage.quirks=174c:55aa:u"];
     kernel.sysctl = {
