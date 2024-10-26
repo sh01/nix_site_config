@@ -1,6 +1,7 @@
 {pkgs, lib, l, ...}:
 let
-  inherit (builtins) toString;
+  inherit (builtins) toFile;
+  inherit (pkgs) writeShellScript;
   ifn = "c_wg0";
 
   s = x: "${x}.service";
@@ -37,20 +38,17 @@ in {
 
   users = l.lib.mkUserGroups (with l.vars.userSpecs {}; [wireguard]);
 
-  systemd.tmpfiles.settings = {
-    "wireguard"."/var/run/wireguard".d = {
-      group = "root";
-      user = "wireguard";
-      mode = "0755";
-    };
-  };
-  
   systemd.services = {
     "${sn0}" = {
       after = ["network.target"];
       serviceConfig = let
         caps = "CAP_NET_ADMIN";
       in {
+        ExecStartPre = "+" + (writeShellScript "wireguard-go-pre.sh" ''
+          D=/var/run/wireguard
+          mkdir -p "$D"
+          chown wireguard "$D"
+'');
         Restart = "on-failure";
         RemainAfterExit = "yes";
         User = "wireguard";
