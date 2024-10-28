@@ -254,6 +254,7 @@ fi
     Name = "c_wg0";
     Kind = "tun";
   };
+  systemd.coredump.enable = false;
   
   services.resolved.enable = false;
 
