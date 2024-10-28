@@ -52,7 +52,10 @@ in rec {
     # needed for nix sandboxing, unfortunately.
     # allowUserNamespaces = false;
   };
-  boot.kernel.sysctl."kernel.unprivileged_bpf_disabled" = 1;
+  boot.kernel.sysctl = {
+    "kernel.unprivileged_bpf_disabled" = 1;
+    "fs.suid_dumpable" = 1;
+  };
   
   environment.shellAliases = {
     grep = "grep --color=auto";
