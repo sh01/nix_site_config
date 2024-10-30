@@ -261,6 +261,10 @@ DocumentRoot /var/www/
       RootDirectoryStartOnly = lib.mkForce false;
       RootDirectory = lib.mkForce "";
     };
+    boot.kernel.sysctl = {
+      "net.core.rmem_max" = 4194304;
+      "net.core.wmem_max" = 1048576;
+    };
   } {
     bindMounts = {
       "${dpath}" = {
@@ -268,6 +272,12 @@ DocumentRoot /var/www/
         isReadOnly = false;
       };
     };
+  };
+  boot.kernel.sysctl = {
+    # Transmission adjustments.
+    # 2024-10-30: Ineffective in containers; setting on host-level.
+    "net.core.rmem_max" = 4194304;
+    "net.core.wmem_max" = 1048576;
   };
   ### User / Group config
   # Define paired user/group accounts.
