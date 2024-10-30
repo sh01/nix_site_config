@@ -140,7 +140,7 @@ in rec {
     cAddr = (chAddr 6);
     cAddr6 = (chAddr6 6);
     brDev = "lc_br_vu";
-    cont = inCfg: {
+    cont = inCfg: inOver: {
       "vpn-up" = {
         config = (l.call ./vpn_up.nix {inherit upAddr cAddr; sysPkgs = sysPkgsBase;});
         timeoutStartSec = "256y";
@@ -153,7 +153,7 @@ in rec {
         timeoutStartSec = "256y";
         autoStart = true;
         hostBridge = brDev;
-      } // cNet;
+      } // cNet // inOver;
     };
     
     br = {

@@ -95,9 +95,9 @@ echo "Checking cryptpart mount..."
 MP=/mnt/s0
 mountpoint "$MP" || mount /dev/mapper/s0_vg-s0 "$MP"
 
-echo "Checking bind mount..."
-MBP=/var/lib/containers/vpn-in/var/lib/transmission/d
-mountpoint "$MBP" || mount --bind /mnt/s0/liel/media_gshare/d/ "$MBP"
+#echo "Checking bind mount..."
+#MBP=/var/lib/containers/vpn-in/var/lib/transmission/d
+#mountpoint "$MBP" || mount --bind /mnt/s0/liel/media_gshare/d/ "$MBP"
 
 echo "Done."
 '';
@@ -186,12 +186,62 @@ DocumentRoot /var/www/
     };
   };
 
-  containers = c_vpn.cont {
+  services.postgresql = {
+    enable = true;
+    enableJIT = true;
+    initdbArgs = ["--data-checksums"];
+    ensureUsers = [{
+      name = "root";
+      ensureClauses = {
+        superuser = true;
+        createrole = true;
+        createdb = true;
+        login = true;
+      };
+    } {
+      name = "matrix-synapse";
+    }];
+  };
+  services.matrix-synapse = let
+    wgA = [l.net.addr."c_wg0"];
+  in {
+    enable = true;
+    extras = ["cache-memory"];
+    settings = {
+      registration_shared_secret_path = "/var/lib/matrix-synapse/auth/rss";
+      enable_metrics = true;
+      enable_registration = true;
+      registration_requires_token = true;
+      database.name = "psycopg2";
+      listeners = [{
+        bind_addresses = wgA;
+        port = 8009;
+        resources = [{compress = true; names = ["client"];}];
+        tls = false;
+      } {
+        bind_addresses = wgA;
+        port = 8008;
+        resources = [{compress = true; names = ["federation"];}];
+        # Change
+        tls = false;
+      } {
+        bind_addresses = wgA;
+        port = 8007;
+        resources = [];
+        type = "metrics";
+        tls = false;
+      }];
+    };
+  };
+
+  containers = let
+    dpath = "/var/lib/transmission/d";
+  in c_vpn.cont {
     services.transmission = {
       enable = true;
       downloadDirPermissions = "755";
       settings = {
-        download-dir = "/var/lib/transmission/d";
+        download-dir = dpath;
         incomplete-dir-enabled = false;
         incomplete-dir = "/var/lib/transmission/temp";
         peer-port = 54921;
@@ -211,11 +261,18 @@ DocumentRoot /var/www/
       RootDirectoryStartOnly = lib.mkForce false;
       RootDirectory = lib.mkForce "";
     };
+  } {
+    bindMounts = {
+      "${dpath}" = {
+        hostPath = "/mnt/s0/liel/media_gshare/d/";
+        isReadOnly = false;
+      };
+    };
   };
   ### User / Group config
   # Define paired user/group accounts.
   users = l.lib.mkUserGroups (with l.vars.userSpecs {}; default ++ [sophia ilzo ratheka openvpn stash]);
 
   # The NixOS release to be compatible with for stateful data such as databases.
-  system.stateVersion = "20.09";
+  system.stateVersion = "24.05";
 }
