@@ -3,6 +3,7 @@
 
 let
   inherit (pkgs) callPackage;
+  inherit (lib.strings) concatStringsSep;
   cont = l.call ../../containers {
     emounts = {
       "/mnt/ys1/c".isReadOnly = false;
@@ -27,6 +28,8 @@ for pa in "/home/prsw" "/home/prsw_net"; do
 done'';});
   };
   ssh_pub = (import ../../base/ssh_pub.nix).yalda;
+  mopts_def = ["noatime" "nodiratime"];
+  mopts_ys1 = mopts_def ++ ["space_cache=v2" "nossd" "autodefrag" "discard=async" "noauto"];
 in rec {
   imports = (with l.conf; [
     default
@@ -58,11 +61,16 @@ in rec {
   
   systemd = {
     services = {
+      "container@prsw".startLimitIntervalSec = 0;
+      "container@prsw-net.service".startLimitIntervalSec = 0;
       SH_mount_ys = rec {
         partOf = ["multi-user.target"];
-        wantedBy = ["SH_containers_sh.service" "mnt-ys1.mount"];
+        wantedBy = ["container@prsw.service" "container@prsw-net.service" "mnt-ys1.mount"];
         before = wantedBy;
         description = "SH_mount_ys";
+        unitConfig = {
+          DefaultDependencies = "no";
+        };
         serviceConfig = {
           Restart = "on-failure";
           RemainAfterExit = "yes";
@@ -84,7 +92,6 @@ test -e /dev/mapper/ys1 || cryptsetup luksOpen --key-file=/var/crypt/ys1 "/dev/$
 #  echo $disk > /sys/fs/bcache/register || true
 #}
 sleep 2 # wait for kernel to link disk label
-mount /mnt/ys1
 '';
       };
     };
@@ -105,10 +112,10 @@ mount /mnt/ys1
 
   fileSystems = let
     baseOpts = ["noatime" "nodiratime"];
-    btrfsOpts = baseOpts ++ ["space_cache=v2" "autodefrag" "ssd" "discard=async"];
+    btrfsOpts = baseOpts ++ ["space_cache=v2" "autodefrag" "discard=async"];
   in {
     "/" = { label = "yalda_root"; options=btrfsOpts; };
-    "/mnt/ys1" = { device = "/dev/mapper/ys1"; options=btrfsOpts ++ ["noauto"]; };
+    "/mnt/ys1" = { device = "/dev/mapper/ys1"; options=btrfsOpts ++ ["noauto" "nossd"]; };
   };
   
   services.openssh.moduliFile = ./sshd_moduli;
