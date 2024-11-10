@@ -28,8 +28,6 @@ for pa in "/home/prsw" "/home/prsw_net"; do
 done'';});
   };
   ssh_pub = (import ../../base/ssh_pub.nix).yalda;
-  mopts_def = ["noatime" "nodiratime"];
-  mopts_ys1 = mopts_def ++ ["space_cache=v2" "nossd" "autodefrag" "discard=async" "noauto"];
 in rec {
   imports = (with l.conf; [
     default
@@ -114,7 +112,7 @@ sleep 2 # wait for kernel to link disk label
     baseOpts = ["noatime" "nodiratime"];
     btrfsOpts = baseOpts ++ ["space_cache=v2" "autodefrag" "discard=async"];
   in {
-    "/" = { label = "yalda_root"; options=btrfsOpts; };
+    "/" = { label = "yalda_root"; options=btrfsOpts;};
     "/mnt/ys1" = { device = "/dev/mapper/ys1"; options=btrfsOpts ++ ["noauto" "nossd"]; };
   };
   
