@@ -12,7 +12,7 @@
           preLVM = true;
           fallbackToPassword = true;
           allowDiscards = true;
-          keyFileSize = 64;
+          keyFileSize = pkgs.lib.mkDefault 64;
         };
       };
       preFailCommands = ''${pkgs.bash}/bin/bash'';

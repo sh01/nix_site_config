@@ -21,6 +21,7 @@
     initrd.luks.devices."root" = {
       device = "/dev/disk/by-partlabel/uiharu_r0_c";
       keyFile = "/dev/disk/by-partlabel/uiharu_key0";
+      keyFileSize = 256;
       allowDiscards = true;
       bypassWorkqueues = true;
     };
