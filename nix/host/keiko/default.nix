@@ -80,12 +80,12 @@ test -n "$(ip addr show eth_lan up)"
 '';
       };
       "SH_disks" = rec {
-        wantedBy = ["multi-user.target"];
+        #wantedBy = ["multi-user.target"];
         wants = ["multipathd.service"];
         after = wants;
         startLimitIntervalSec = 8;
         serviceConfig = {
-          Restart = "on-failure";
+          Restart = "no";
           RemainAfterExit = "yes";
         };
         path = with pkgs; [coreutils multipath-tools lvm2];
