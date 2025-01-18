@@ -3,15 +3,17 @@
 
 let
   inherit (lib) mkForce;
+  inherit (pkgs) callPackage;
   ssh_pub = import ../../base/ssh_pub.nix;
-  slib = (pkgs.callPackage ../../lib {});
-  vars = import ../../base/vars.nix {inherit lib;};
-  dns = (import ../../base/dns.nix) {
+  slib = callPackage ../../lib {};
+  vars = callPackage ../../base/vars.nix {};
+  dns = import ../../base/dns.nix {
     nameservers4 = ["10.17.1.1" "::1"];
   };
   gitit = name: ugid: port: (import ../../services/gitit.nix {inherit pkgs name ugid port;});
-  apache2 = (pkgs.callPackage ../../services/apache2.nix {});
+  apache2 = callPackage ../../services/apache2.nix {};
   vpn_c = (import ../../base/openvpn/client.nix);
+  c_vpn = (callPackage ../../containers {}).c_vpn;
 in {
   imports = [
     ./hardware-configuration.nix
@@ -22,48 +24,20 @@ in {
     ../../base/ntp_client_default.nix
     (gitit "polis" 2019 8005)
     (gitit "rpg_c0" 2020 8006)
+    (import ../../base/std_efi_boot.nix {inherit pkgs; structuredExtraConfig = (import ../bw0/kernel_conf.nix {inherit lib;});})
   ];
 
   ### Boot config
   hardware.cpu.intel.updateMicrocode = true;
   boot = {
-    kernelPackages = pkgs.linuxPackagesFor (pkgs.callPackage ../../base/default_kernel.nix {structuredExtraConfig = (import ../bw0/kernel_conf.nix);});
-    blacklistedKernelModules = ["snd" "rfkill" "fjes" "8250_fintek" "eeepc_wmi" "autofs4" "psmouse"] ++ ["firewire_ohci" "firewire_core" "firewire_sbp2"];
-    kernelParams = [
-      # Reboot on kernel panic
-      "panic=1" "boot.panic_on_fail"
-    ];
-    # loader.initScript.enable = true;
-    initrd = {
-      luks.devices = {
-        "root" = {
-          device = "/dev/disk/by-partlabel/liel_r0_c";
-          preLVM = true;
-          fallbackToPassword = true;
-          allowDiscards = true;
-          keyFile = "/dev/disk/by-partlabel/liel_key0";
-          keyFileSize = 64;
-        };
-      };
-      preFailCommands = ''${pkgs.bash}/bin/bash'';
-      supportedFilesystems = ["btrfs"];
+    kernelParams = ["panic=1" "boot.panic_on_fail"];
+    kernel.sysctl = {
+      "net.ipv4.ip_forward" = mkForce true;
+      "net.ipv4.conf.all.forwarding" = mkForce true;
     };
-
-    loader.efi = {
-      canTouchEfiVariables = true;
-      efiSysMountPoint = "/boot";
-    };
-
-    loader.grub = {
-      enable = true;
-      copyKernels = true;
-      version = 2;
-      device = "nodev";
-      # memtest86.enable = true;
-      splashImage = null;
-
-      efiSupport = true;
-      #efiInstallAsRemovable = true;
+    initrd.luks.devices."root" = {
+      device = "/dev/disk/by-partlabel/liel_r0_c";
+      keyFile = "/dev/disk/by-partlabel/liel_key0";
     };
   };
 
@@ -87,12 +61,14 @@ in {
         ipv4.routes = [{ address = "0.0.0.0"; prefixLength = 0; via = "10.17.1.1"; }];
         ipv6.addresses = [{ address = "fd9d:1852:3555:200:ff01::6"; prefixLength=64;}];
       };
-    };
+    } // c_vpn.ifaces;
 
     nftables = {
       enable = true;
       rulesetFile = ./nft.conf;
     };
+
+    bridges = c_vpn.br;
     # Push this way out of the way.
     resolvconf.extraConfig = "resolv_conf=/etc/__resolvconf.out";
   };
@@ -109,7 +85,7 @@ in {
   # powerManagement.cpuFreqGovernor = "powersave";
 
   ### System profile packages
-  environment.systemPackages = with pkgs; with (pkgs.callPackage ../../pkgs/pkgs/meta {}); [
+  environment.systemPackages = with pkgs; with (callPackage ../../pkgs/pkgs/meta {}); [
     base
     cliStd
     moreutils
@@ -136,13 +112,8 @@ in {
   };
 
   fileSystems = {
-    "/" = {
-      label = "root";
-      device = "/dev/mapper/root";
-      fsType = "btrfs";
-      options = ["noatime" "nodiratime" "space_cache" "autodefrag"];
-    };
-    "/boot" = { device = "/dev/disk/by-partlabel/liel_b0"; options=["noauto" "noatime" "nodiratime"];};
+    "/".device = "/dev/mapper/root";
+    "/boot" = { device = "/dev/disk/by-partlabel/EFI_sys"; options=["noauto" "noatime" "nodiratime"];};
   };
 
   ### Services
@@ -156,7 +127,7 @@ in {
   services.httpd = {
     enable = true;
     configFile = with apache2; confFile modsDefault [
-      (fVhost "liel.x.s" [fUserdirs fUserdirsCGI])
+      (fVhost "liel.x.s" [fUserdirs fUserdirsCGIsh])
       (fVhost "polis-wiki.s" [
         (fAuth {name="polis-wiki.s"; fn="/etc/www/polis_wiki/auth_digest";})
         (fForward "http://127.0.0.2:8005/")
@@ -177,9 +148,30 @@ in {
       });
     };
   };
+
+  containers = c_vpn.cont {
+    services.transmission = {
+      enable = true;
+      downloadDirPermissions = "755";
+      settings = {
+        download-dir = "/var/lib/transmission/d";
+        incomplete-dir-enabled = false;
+        incomplete-dir = "/var/lib/transmission/temp";
+        peer-port = 54921;
+        port-forwarding-enabled = false;
+        rpc-authentication-required = true;
+        rpc-bind-address = "0.0.0.0";
+        rpc-whitelist = "127.*.*.*,10.16.*.*,10.17.*.*,10.231.*.*";
+        rpc-whitelist-enabled = true;
+      };
+      performanceNetParameters = true;
+    };
+    # Default pre-startup script does not respect any local changes, but auth credential do not belong into nix store. Disable the script here.
+    systemd.services.transmission.serviceConfig.ExecStartPre = mkForce null;
+  };
   ### User / Group config
   # Define paired user/group accounts.
-  users = slib.mkUserGroups (with vars.userSpecs {}; default ++ [openvpn]);
+  users = slib.mkUserGroups (with vars.userSpecs {}; default ++ [sophia rtanen ratheka openvpn]);
 
   # The NixOS release to be compatible with for stateful data such as databases.
   system.stateVersion = "20.09";
