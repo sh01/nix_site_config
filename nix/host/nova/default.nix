@@ -93,11 +93,16 @@ in {
         startx.enable = true;
         job.execCmd = "/run/current-system/sw/bin/Xorg -config /etc/X11/xorg.conf -verbose 3 -auth /var/local/x11/xauth_0";
       };
-      extraConfig = mkForce ''
-Section "ServerFlags"
+      enableCtrlAltBackspace = true;
+      serverFlagsSection = mkForce ''
         Option "AutoEnableDevices" "false"
         Option "AutoAddDevices" "false"
-EndSection
+        Option "StandbyTime" "0"
+        Option "SuspendTime" "0"
+        Option "OffTime" "0"
+'';
+      monitorSection = ''
+      Option "DPMS" "false"
 '';
     };
   };
