@@ -31,7 +31,7 @@ in rec {
   # ext
   euphorbia.rtanen = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIFUQX6hAHsnGikM6W6hRki7oI7jSlIvHhWixemheSDK rtanen@euphorbia";
   gungnir.ratheka = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFLxOZIUn9seDp7mtdIefoLTO9i+cQbkoOWT0Ph2mALh";
-  
+  calvaria.alyssa = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDQvnXCj9EaHCZHjvqlcHOZMptqcOTX9R7G6Z9ZKfXrd";
 
   root_keiko = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEL4qDILq50ODZBN5lqF1YK/8bm5TEYnZnsh/fYp9x11 root@keiko.sh.s.";
 }
