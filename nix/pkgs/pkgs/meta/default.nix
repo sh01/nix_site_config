@@ -1,11 +1,20 @@
-{pkgs, system}:
-let P = name: d: derivation {
-  name = "SH_M_" + name;
-  system = system;
-  coreutils = pkgs.coreutils;
-  builder = ./store_pue;
-  propagatedUserEnvPkgs = d;
-}; in with pkgs; rec {
+{pkgs, lib, system, ...}:
+let
+  inherit (pkgs) stdenv;
+  P = bname: d: stdenv.mkDerivation (rec {
+    name = "SH_M_" + bname;
+    deps = lib.strings.concatStringsSep " " d;
+    buildInputs = [pkgs.coreutils];
+      unpackPhase = "#";
+      buildPhase = ''
+        RD="$out/local/_reflinks"
+        DD="$out/nix-support"
+        mkdir -p "$RD" "$DD"
+        echo "${deps}" > "$RD/$name"
+        echo "${deps}" > "$DD/propagated-user-env-packages"
+'';
+    });
+in with pkgs; rec {
   emacs_packages = P "emacs_packages" (pkgs.callPackage ../emacs {}).emacsPackages;
 
   ### Base utilities and libraries
@@ -33,11 +42,16 @@ let P = name: d: derivation {
     rsync
     strace
     ltrace
-    libcap_progs
+    libcap.out
     moreutils
-    sshfsFuse
+    sshfs-fuse
     binutils #strings
     pv
+    fd
+    # nix tools
+    nvd
+    nix-output-monitor
+    jq
 
     emacs_packages
 
@@ -46,8 +60,8 @@ let P = name: d: derivation {
     p7zip
     unzip
     xz
- 
-    python
+
+    python27
     python3
     python3Packages.pyusb
     bc
@@ -67,6 +81,7 @@ let P = name: d: derivation {
     #(pkgs.callPackage ../nftables-0.9.2/default.nix {})
     iftop
     dnsutils
+    wireguard-tools
 
     acpi
     pciutils
@@ -78,10 +93,11 @@ let P = name: d: derivation {
     gnufdisk
     gptfdisk
     dosfstools
-    btrfsProgs
+    btrfs-progs
     bcache-tools
     cryptsetup
     smartmontools
+    nvme-cli
     multipath-tools
     efibootmgr
 
@@ -90,16 +106,14 @@ let P = name: d: derivation {
     git
     openssl
     gnupg
-
-    stdenv
   ];
 
   ### Base documentation
   baseDoc = P "baseDoc" [
-    manpages
-    man_db
+    man-pages
+    man-db
     posix_man_pages
-    libcap_manpages
+    libcap.doc
     ascii
   ];
 
@@ -111,7 +125,8 @@ let P = name: d: derivation {
   cliStd = P "cliStd" [base baseDoc AFM];
 
   cliDbg = P "cliDbg" [
-    wireshark-cli
+    # Borked in 24.05
+    #wireshark-cli
     stress-ng
   ];
 
@@ -132,6 +147,7 @@ let P = name: d: derivation {
   nixBld = P "nixBld" [
     stdenv
     ghc
+    cmake
   ];
     
   dev = P "dev" [
@@ -194,7 +210,7 @@ let P = name: d: derivation {
     xsecurelock
     xss-lock
 
-    pythonFull
+    python27Full
     python3Full
   ];
 
@@ -229,6 +245,8 @@ let P = name: d: derivation {
     openntpd
     uptimed
     mpv
+
+    bcachefs-tools
   ];
 
   kde4 = P "kde4" [
@@ -240,8 +258,6 @@ let P = name: d: derivation {
 
     amarok
     #digikam #broken on marble
-
-    yakuake
 
     kdeplasma-addons
     #pykde4
@@ -255,7 +271,6 @@ let P = name: d: derivation {
     plasma5.kdecoration
 
     amarok
-    yakuake
     konsole
     kcolorchooser
     kig
@@ -272,7 +287,8 @@ let P = name: d: derivation {
   ];
 
   games = P "games" [
-    cataclysm-dda
+    cataclysmDDA.git.curses
+    cataclysm-dda-git
     crawl
     freeorion
     wesnoth
@@ -281,7 +297,7 @@ let P = name: d: derivation {
     #warzone2100
   ];
   
-  gui = P "gui" [fonts xorg xlibs guiMisc tilda yakuake konsole (import ../kde_conf) (pkgs.callPackage ../scripts {})];
+  gui = P "gui" [fonts xorg xlibs guiMisc tilda konsole (import ../kde_conf) (pkgs.callPackage ../scripts {})];
 
 
   sys_terminal_wired = P "sys_terminal_wired" [

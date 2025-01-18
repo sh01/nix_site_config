@@ -1,6 +1,6 @@
-{config, lib, pkgs, ...}:
+{config, lib, pkgs, l, ...}:
 let
-  ssh_pub = import ./ssh_pub.nix;
+  inherit (lib) mkDefault;
   # Recursively read all files from ./etc and build an environment.etc value.
   med = let bp = (builtins.toString ../../etc); in p: if p == "" then bp else bp  + "/" + p;
   pdir = (p:
@@ -19,24 +19,43 @@ let
   ));
 in rec {
   environment.etc = pdir ".";
+  environment."stub-ld".enable = false;
 
   imports = [
     ./channel.nix
+    ./default_opts.nix
+    (l.call ../lib/hosts/wg.nix {})
   ];
   
   environment.shells = [ "/run/current-system/sw/bin/zsh" ];
+  environment.systemPackages = with pkgs; [ stdenv ];
   users.defaultUserShell = "/run/current-system/sw/bin/zsh";
 
   security = {
     sudo.execWheelOnly = true;
-    pam.services = {
-      su.requireWheel = true;
-      sudo.requireWheel = true;
+    pam = {
+      services = {
+        su.requireWheel = true;
+        sudo.requireWheel = true;
+      };
+      loginLimits = [
+        # Default file nr ulimit is low enough to give nix trouble during large builds; raise it.
+        {
+          domain = "*";
+          type = "soft";
+          item = "nofile";
+          value = "16384";
+        }
+      ];
     };
+    
     # needed for nix sandboxing, unfortunately.
     # allowUserNamespaces = false;
   };
-  boot.kernel.sysctl."kernel.unprivileged_bpf_disabled" = 1;
+  boot.kernel.sysctl = {
+    "kernel.unprivileged_bpf_disabled" = 1;
+    "fs.suid_dumpable" = 1;
+  };
   
   environment.shellAliases = {
     grep = "grep --color=auto";
@@ -46,22 +65,38 @@ in rec {
 
     ne = "PAGER=cat nix-env";
     ns = "PAGER=cat nix-store";
+    nix = "PAGER=cat nix";
     
     jctl = "journalctl -o short-iso";
 
     mp2mca = "mplayer2 -af resample=48000:1:2,hrtf -channels 6";
     ga = "git-annex";
   };
+  environment.variables = {
+    NIX_HOST = "${l.hostname}";
+    NIXOS_CONFIG = "/etc/site/nix/lib/host_config.nix";
+  };
 
   # Local package includes.
-  environment.pathsToLink = ["/local"];
-
+  environment.pathsToLink = ["/local" "/share/local"];
+  
   programs.zsh = {
     enable = true;
     shellAliases = environment.shellAliases // {
       h = "fc -l -i 0";
     };
+    interactiveShellInit = "source ${pkgs.zsh-fast-syntax-highlighting}/share/zsh/site-functions/fast-syntax-highlighting.plugin.zsh";
+    shellInit = (builtins.readFile ./shell_env.sh);
+    histFile = "$XDG_STATE_HOME/zsh/history";
   };
+  # Fix to do attrset
+  programs.ssh.knownHosts = let
+    f = n: r: {
+      hostNames = r.names;
+      publicKey = r.pub.ssh;
+    };
+  in
+    lib.attrsets.mapAttrs f l.hostsTable;
 
   nixpkgs.config.packageOverrides = pkgs: {
     # We don't need this.
@@ -78,6 +113,15 @@ in rec {
     #  configureFlags = a.configureFlags ++ ["--sysconfdir=/etc/ircd"];
     #});
   };
+  
+  nixpkgs.overlays = [
+    (self: super: {
+      # Just asking for problems and vulnerabilities.
+      zeroconfSupport = false;
+      # We don't use ZFS.
+      zfsSupport = false;
+    })
+  ];
 
   ##### Internationalisation properties
   i18n = {
@@ -90,6 +134,8 @@ in rec {
   };
 
   services = {
+    udisks2.enable = lib.mkOverride 90 false;
+    
     logind = {
       lidSwitch = "lock";
       extraConfig = ''
@@ -99,7 +145,7 @@ in rec {
 
     openssh = {
       enable = true;
-      passwordAuthentication = false;
+      settings.PasswordAuthentication = false;
     };
 
     # NTP
@@ -127,16 +173,29 @@ in rec {
 
   #### Nixpkgs
   nixpkgs.config.allowUnfree = false;
+  nixpkgs.config.permittedInsecurePackages = [ "python-2.7.18.7" "python-2.7.18.8" ];
 
   ##### Nix source and build config
   nix = {
-    allowedUsers = [ "@nix-users" ];
-    # Nix is currently aggravating about not accepting empty values here: https://github.com/NixOS/nix/blob/master/scripts/download-from-binary-cache.pl.in#L240
-    # Give it one that allows it to fail-fast, instead.
-    binaryCaches = ["file:///var/local/nix/cache"];
-    trustedBinaryCaches = [];
-    buildCores = 0;
-    requireSignedBinaryCaches = true;
+    settings = {
+      experimental-features = "nix-command flakes";
+      require-sigs = true;
+      trusted-public-keys = lib.mkForce [];
+      trusted-substituters = lib.mkForce [];
+      use-xdg-base-directories = true;
+      show-trace = true;
+      keep-going = true;
+      preallocate-contents = true;
+      # Nix is currently aggravating about not accepting empty values here: https://github.com/NixOS/nix/blob/master/scripts/download-from-binary-cache.pl.in#L240
+      # Give it one that allows it to fail-fast, instead.
+      substituters = lib.mkForce ["file:///var/local/nix/cache"];
+      hashed-mirrors = ["https://tarballs.nixos.org"];
+      # Enable easy rebuilding
+      keep-outputs = true;
+
+      cores = mkDefault 0;
+      allowed-users = [ "@nix-users" ];
+    };
     #daemonIONiceLevel = 2;
     #daemonNiceLevel = 2;
     daemonCPUSchedPolicy = "idle";
@@ -146,7 +205,6 @@ keep-env-derivations = true
 substitute = false
 build-use-substitutes = false
 trusted-public-keys = foo:uX203jWszivwkcB7Ig0EjJKnu38oIgbNw01e1M4GGtI=
-substituters = file:///var/local/nix/cache
 '';
   };
   #### Nix setup scripts
@@ -176,11 +234,17 @@ if [ -d /var/cache/ ]; then
 fi
 '';
   };
-    
+  system.includeBuildDependencies = mkDefault true;
+
+  hardware.enableRedistributableFirmware = true;
   #### Nix firewall
   networking = {
+    # Doesn't work right on other hosts due to use of static ifaces.
+    nftables.checkRuleset = false;
+
+    useDHCP = false;
+    networkmanager.enable = false;
     usePredictableInterfaceNames = false;
-    useNetworkd = false;
     firewall = {
       allowPing = true;
       rejectPackets = true;
@@ -189,10 +253,23 @@ fi
     extraHosts = "127.255.0.1 cache.nixos.org";
   };
 
+  systemd.network.netdevs."c_wg0".netdevConfig = {
+    Name = "c_wg0";
+    Kind = "tun";
+  };
+  systemd.coredump.enable = false;
+  
+  services.resolved.enable = false;
+
   #### Per-program config
   programs.ssh.startAgent = false;
-  programs.ssh.knownHosts = ssh_pub.knownHosts;
 
   ######## X-windows things
   fonts.fontconfig.defaultFonts.serif = [ "DejaVu Sans" ];
+  #### Docs
+  documentation = {
+    dev.enable = true;
+    man.generateCaches = true;
+    nixos.includeAllModules = true;
+  };
 }

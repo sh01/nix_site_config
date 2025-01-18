@@ -1,31 +1,32 @@
-{ pkgs, sysPkgs, lib, cAddr, ... }:
+{ pkgs, sysPkgs, lib, upAddr, cAddr, l, ... }:
 let
   inherit (lib) mkForce;
   vars = pkgs.callPackage ../base/vars.nix {};
   slib = (pkgs.callPackage ../lib {});
-  ssh_pub = (import ../base/ssh_pub.nix);
   rtable = "up_vpn";
   ifname = "tun_up";
   cdir = "/etc/openvpn/up";
   frClear = pkgs.writeShellScript "clear_routes" ''
     PATH=$PATH:${pkgs.iproute2}/bin
     ip route flush table "${rtable}"
-    ip route add throw 10.16.0.0/15 table "${rtable}"
+    ip route add throw 10.17.0.0/16 table "${rtable}"
+    ip route add throw 10.231.0.0/16 table "${rtable}"
     ip route add table up_vpn blackhole default
 '';
   frSet = pkgs.writeShellScript "set_routes" ''
     PATH=$PATH:${pkgs.iproute2}/bin
     ip route flush table "${rtable}"
     ip route add "''${route_vpn_gateway}" dev "${ifname}"
-    ip route add throw 10.16.0.0/15 table "${rtable}"
+    ip route add throw 10.17.0.0/16 table "${rtable}"
+    ip route add throw 10.231.0.0/16 table "${rtable}"
     ip route add table "${rtable}" default via "''${route_vpn_gateway}"
 '';
 in {
-  imports = [
-    ../base
+  imports = with l.conf; [
+    default
+    site
     ../base/nox.nix
-    ../base/site_wl.nix
-    ./containers_common.nix
+    (l.call ./containers_common.nix)
   ];
 
   environment.etc."resolv.conf".text = mkForce "nameserver 8.8.8.8\n";
@@ -50,6 +51,7 @@ in {
       enable = true;
       rttablesExtraConfig = "16 ${rtable}";
     };
+    defaultGateway.address = upAddr;
     localCommands = ''
 ${pkgs.openvpn}/bin/openvpn --mktun --dev "${ifname}"
 ip rule add from "${cAddr}" lookup "${rtable}" 
@@ -118,7 +120,6 @@ resolv-retry infinite
 persist-key
 persist-tun
 remote-cert-tls server
-comp-lzo
 reneg-sec 0
 fast-io
 

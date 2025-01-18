@@ -14,9 +14,6 @@
     };
   };
 
-  #hardware.cpu.intel.updateMicrocode = true;
-  boot.extraModulePackages = [ ];
+  boot.extraModulePackages = [];
   swapDevices = [];
-  nix.maxJobs = 8;
-  nix.nrBuildUsers = 16;
 }

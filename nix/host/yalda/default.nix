@@ -1,96 +1,119 @@
 # Yalda is a desktop deployment with a focus on games.
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, l, ... }:
 
 let
   inherit (pkgs) callPackage;
-  cont = callPackage ../../containers {};
+  inherit (lib.strings) concatStringsSep;
+  cont = l.call ../../containers {
+    emounts = {
+      "/mnt/ys1/c".isReadOnly = false;
+    };
+    extraSrv = (l.lib.startupScriptC {name="mount_userdirs"; script=''
+mountpoint -q /home/prsw/sh/vg && exit 1
+
+BASE=/mnt/ys1/c
+mountpoint -q "$BASE" || exit 1
+
+for pa in "/home/prsw" "/home/prsw_net"; do
+  for pb in "sh"; do
+    for pc in "vg" ".wine/drive_c"; do
+      P="$pa/$pb/$pc"
+      if [ ! -e "$P" ]; then
+        continue
+      fi
+      echo "== $P"
+      mount --bind "$BASE$P" "$P"
+    done
+  done
+done'';});
+  };
   ssh_pub = (import ../../base/ssh_pub.nix).yalda;
-  lpkgs = (import ../../pkgs {});
-  ucode = (pkgs.callPackage ../../base/default_ucode.nix {});
 in rec {
-  # Pseudo-static stuff
-  imports = [
+  imports = (with l.conf; [
+    default
+    site
     ./hardware-configuration.nix
-    ../../base
-    ../../base/term/desktop.nix
-    ../../base/term/gaming_box.nix
-    ../../base/site_wi.nix
-  ];
+    ../../base/term/boot.nix
+    ../../base/hw/intel
+    (l.call ../../base/term/desktop.nix)
+    (l.call ../../base/term/gaming_box.nix)
+    ../../base/term/game_pads.nix
+    ../../fix
+  ]) ++ [l.srv.wireguard];
 
-  #boot.kernelPackages = pkgs.linuxPackages_4_11;
+  # hardware: RAM constraints
+  nix.settings.cores = 3;
+  nix.settings.max-jobs = 2;
+  
   boot.loader.grub.enable = false;
-  boot.kernelPackages = pkgs.linuxPackagesFor (pkgs.callPackage ../../base/default_kernel.nix {structuredExtraConfig = (import ./kernel_conf.nix {inherit lib;});});
-  boot.initrd.prepend = lib.mkOrder 1 [ "${ucode}/intel-ucode.img" ];
-
+  boot.kernelPackages = pkgs.linuxPackagesFor (l.call ../../base/default_kernel.nix {structuredExtraConfig = (import ./kernel_conf.nix {inherit lib;});});
+  
   containers = (cont.termC ssh_pub);
     
   ##### Host id stuff
-  networking = {
+  networking = l.netHostInfo // {
+    firewall.enable = false;
     hostName = "yalda";
-    hostId = "84d6fc01";
-    #iproute2 = vars.iproute2;
-    interfaces = {
-      "eth_lan" = {
-        ipv4.addresses = [{
-          address = "10.17.1.65";
-          prefixLength = 24;
-        }];
-        ipv4.routes = [{
-          address = "0.0.0.0";
-          prefixLength = 0;
-          via = "10.17.1.1";
-        }];
-        ipv6.addresses = [
-          { address = "2001:470:7af3:1:1:0:2:1"; prefixLength = 80;}
-          { address = "fd9d:1852:3555:0200::41"; prefixLength = 56;}
-        ];
-        ipv6.routes = [
-          { address = "fd9d:1852:3555::"; prefixLength = 48; via = "fd9d:1852:3555:200::1";}
-          #{ address = "::"; prefixLength = 0; via = "2001:470:7af3:1:1::1";}
-        ];
-      };
-    };
+    useNetworkd = true;
   };
-
+  
   systemd = {
     services = {
-      SH_mount_ys = {
+      "container@prsw".startLimitIntervalSec = 0;
+      "container@prsw-net.service".startLimitIntervalSec = 0;
+      SH_mount_ys = rec {
         partOf = ["multi-user.target"];
-        wantedBy = ["SH_containers_sh.service"];
+        wantedBy = ["container@prsw.service" "container@prsw-net.service" "mnt-ys1.mount"];
+        before = wantedBy;
         description = "SH_mount_ys";
+        unitConfig = {
+          DefaultDependencies = "no";
+        };
+        serviceConfig = {
+          Restart = "on-failure";
+          RemainAfterExit = "yes";
+        };
+        
         path = with pkgs; [coreutils eject lvm2 kmod cryptsetup utillinux];
         script = ''
-mountpoint -q /mnt/ys && exit 0
-# Set up /mnt/ys
+mountpoint -q /mnt/ys1 && exit 0
+# Set up /mnt/ys1
 dmsetup mknodes
 modprobe bcache
 
-test -e /dev/mapper/ys2 || cryptsetup luksOpen --key-file=/var/crypt/ys0 /dev/md/yalda_ys1 ys1
-for disk in /dev/mapper/ys1 /dev/mapper/root_base0p2; {
+sleep 1
+# aka /dev/disk/by-uuid/79c5f4e4-95a0-4bde-b623-c6a5a0c64b17
+bdev="$(basename $(readlink /sys/fs/bcache/bf9dc10c-1c84-4a16-928e-d1019a4b30b9/bdev0/dev))"
+test -e /dev/mapper/ys1 || cryptsetup luksOpen --key-file=/var/crypt/ys1 "/dev/$bdev" ys1
+#for disk in /dev/mapper/ys1 /dev/mapper/root_base0p2; {
   # Already registered disks will throw errors; ignore those
-  echo $disk > /sys/fs/bcache/register || true
-}
+#  echo $disk > /sys/fs/bcache/register || true
+#}
 sleep 2 # wait for kernel to link disk label
-mount /mnt/ys
 '';
       };
     };
     enableEmergencyMode = false;
+    network = l.netX "eth_lan";
   };
 
   services.udev = {
     extraRules = ''
       # Name network devices statically based on MAC address
       SUBSYSTEM=="net", ACTION=="add", ATTR{address}=="04:d4:c4:57:f9:da", KERNEL=="eth*", NAME="eth_lan"
+      # 2023-10-28 B760M DS3H AX
+      SUBSYSTEM=="net", ACTION=="add", ATTR{address}=="74:56:3c:46:b8:19", KERNEL=="eth*", NAME="eth_lan"
+      # AMDGPU i2c DDC device
+      SUBSYSTEM=="i2c-dev", ACTION=="add", ATTR{name}=="AMDGPU DM aux hw bus 2", MODE="0660", GROUP="video"
     '';
   };
 
   fileSystems = let
     baseOpts = ["noatime" "nodiratime"];
-    btrfsOpts = baseOpts ++ ["space_cache" "autodefrag"];
+    btrfsOpts = baseOpts ++ ["space_cache=v2" "autodefrag" "discard=async"];
   in {
-    "/" = { label = "yalda_root"; options=btrfsOpts ++ ["ssd"]; };
-    "/mnt/ys" = { label = "ys0b"; options=btrfsOpts ++ ["noauto"]; };
+    "/" = { label = "yalda_root"; options=btrfsOpts;};
+    "/mnt/ys1" = { device = "/dev/mapper/ys1"; options=btrfsOpts ++ ["noauto" "nossd"]; };
   };
   
   services.openssh.moduliFile = ./sshd_moduli;

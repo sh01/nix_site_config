@@ -1,67 +1,56 @@
 # liel is a host box
-{ config, pkgs, lib, ... }:
-
+{ config, pkgs, lib, l, ... }:
 let
   inherit (lib) mkForce;
-  inherit (pkgs) callPackage;
-  ssh_pub = import ../../base/ssh_pub.nix;
-  slib = callPackage ../../lib {};
-  vars = callPackage ../../base/vars.nix {};
-  dns = import ../../base/dns.nix {
-    nameservers4 = ["10.17.1.1" "::1"];
-  };
-  gitit = name: ugid: port: (import ../../services/gitit.nix {inherit pkgs name ugid port;});
-  apache2 = callPackage ../../services/apache2.nix {};
-  vpn_c = (import ../../base/openvpn/client.nix);
-  c_vpn = (callPackage ../../containers {}).c_vpn;
+  ### Services
+  gitit = name: ugid: port: (l.call ../../services/gitit.nix {inherit name ugid port;});
+  planarallyS = name: ugid: port:  (l.call ../../services/planarally.nix {inherit name ugid port;});
+  userg = import ../../lib/userg.nix;
+  apache2 = l.call ../../services/apache2.nix {};
+  vpn_c = (l.call ../../base/openvpn/client.nix {});
+  c_vpn = (l.call ../../containers {}).c_vpn;
 in {
-  imports = [
+  imports = (with l.conf; [
+    default
+    site
     ./hardware-configuration.nix
-    ../../base
     ../../base/nox.nix
-    ../../base/site_wi.nix
-    ../../fix/19_9.nix
-    ../../base/ntp_client_default.nix
+    ../../base/hw/intel
+    ../../fix
+    l.ntpClient
     (gitit "polis" 2019 8005)
     (gitit "rpg_c0" 2020 8006)
-    (import ../../base/std_efi_boot.nix {inherit pkgs; structuredExtraConfig = (import ../bw0/kernel_conf.nix {inherit lib;});})
-  ];
+
+    (planarallyS "c0" 2021 8020)
+    (planarallyS "ilzo" 2022 8021)
+    (userg "xmage" 2023)
+    (l.call ../../base/std_efi_boot.nix {structuredExtraConfig = (l.call ../bw0/kernel_conf.nix {});})
+  ]) ++ (with l.srv; [
+    prom_exp_node
+    wireguard
+  ]);
 
   ### Boot config
-  hardware.cpu.intel.updateMicrocode = true;
   boot = {
-    kernelParams = ["panic=1" "boot.panic_on_fail"];
+    kernelParams = ["panic=1" "boot.panic_on_fail" "usb-storage.quirks=174c:55aa:u"];
     kernel.sysctl = {
       "net.ipv4.ip_forward" = mkForce true;
       "net.ipv4.conf.all.forwarding" = mkForce true;
+      "net.ipv6.conf.all.forwarding" = mkForce true;
     };
     initrd.luks.devices."root" = {
       device = "/dev/disk/by-partlabel/liel_r0_c";
       keyFile = "/dev/disk/by-partlabel/liel_key0";
+      allowDiscards = true;
+      bypassWorkqueues = true;
     };
   };
 
   ### Networking
-  networking = {
-    hostName = "liel";
-    hostId = "84d5fcca";
-    usePredictableInterfaceNames = false;
-    useDHCP = false;
+  networking = l.netHostInfo // {
     firewall.enable = false;
-    networkmanager.enable = false;
-    useNetworkd = false;
-
-    interfaces = {
-      #"eth_lan" = {
-      #  ipv4.addresses = [{ address = "10.19.4.1"; prefixLength = 24;}];
-      #  ipv6.addresses = [{ address = "fd9d:1852:3555:1200::1"; prefixLength = 80;}];
-      #};
-      "eth0" = {
-        ipv4.addresses = [{ address = "10.17.1.6"; prefixLength = 24; }];
-        ipv4.routes = [{ address = "0.0.0.0"; prefixLength = 0; via = "10.17.1.1"; }];
-        ipv6.addresses = [{ address = "fd9d:1852:3555:200:ff01::6"; prefixLength=64;}];
-      };
-    } // c_vpn.ifaces;
+    useNetworkd = true;
+    interfaces = c_vpn.ifaces;
 
     nftables = {
       enable = true;
@@ -72,10 +61,48 @@ in {
     # Push this way out of the way.
     resolvconf.extraConfig = "resolv_conf=/etc/__resolvconf.out";
   };
-  environment.etc."resolv.conf" = dns.resolvConf;
+  systemd.network = l.netX "eth0";
+
+  environment.etc."resolv.conf" = l.dns.resolvConf;
 
   systemd = {
     enableEmergencyMode = false;
+    services = {
+      SH_mount_liel_ext = {
+        partOf = ["multi-user.target"];
+        wantedBy = ["container@vpn-in.service"];
+        before = ["container@vpn-in.service"];
+        startLimitIntervalSec = 2;
+        serviceConfig = {
+          Restart = "on-failure";
+        };
+        path = with pkgs; [coreutils eject lvm2 kmod cryptsetup utillinux];
+        script = ''
+PART=/dev/disk/by-partlabel/liel_s0_vb
+LVOL=s0_v
+
+echo "Checking dm-mapper dev..."
+if [ ! -e "/dev/mapper/$LVOL" ]; then
+    if [ ! -e "$PART" ]; then
+      echo "Part not ready: $PART"
+      exit 100
+    fi
+    cryptsetup luksOpen --key-file /var/auth/v/s0_vb "$PART" "$LVOL"
+    sleep 2;
+fi
+
+echo "Checking cryptpart mount..."
+MP=/mnt/s0
+mountpoint "$MP" || mount /dev/mapper/s0_vg-s0 "$MP"
+
+#echo "Checking bind mount..."
+#MBP=/var/lib/containers/vpn-in/var/lib/transmission/d
+#mountpoint "$MBP" || mount --bind /mnt/s0/liel/media_gshare/d/ "$MBP"
+
+echo "Done."
+'';
+      };
+    };
   };
   services.udev.extraRules = (builtins.readFile ./udev.rules);
 
@@ -85,7 +112,7 @@ in {
   # powerManagement.cpuFreqGovernor = "powersave";
 
   ### System profile packages
-  environment.systemPackages = with pkgs; with (callPackage ../../pkgs/pkgs/meta {}); [
+  environment.systemPackages = with pkgs; with (l.call ../../pkgs/pkgs/meta {}); with (l.call ../../pkgs {}); [
     base
     cliStd
     moreutils
@@ -100,19 +127,13 @@ in {
     prometheus
     openntpd
     uptimed
+    planarally
   ];
 
   sound.enable = false;
   security.polkit.enable = false;
-  services.udisks2.enable = false;
-  services.prometheus.exporters.node = (import ../../base/node_exporter.nix);
-  nixpkgs.config.packageOverrides = pkgs: {
-    gnupg22 = pkgs.gnupg22.override { pcsclite = null; };
-    logrotate = pkgs.logrotate.override { mailutils = null; };
-  };
-
   fileSystems = {
-    "/".device = "/dev/mapper/root";
+    "/" = { device = "/dev/mapper/root"; options=["discard" "ssd" "noatime" "nodiratime" "space_cache=v2"];};
     "/boot" = { device = "/dev/disk/by-partlabel/EFI_sys"; options=["noauto" "noatime" "nodiratime"];};
   };
 
@@ -127,7 +148,17 @@ in {
   services.httpd = {
     enable = true;
     configFile = with apache2; confFile modsDefault [
-      (fVhost "liel.x.s" [fUserdirs fUserdirsCGIsh])
+      (fVhost "liel.x.s" [
+        fUserdirs fUserdirsCGIsh
+        ''
+DocumentRoot /var/www/
+<Location "/lmc">
+  Options Indexes
+  <Limit GET POST OPTIONS>
+    Require all granted
+  </Limit>
+</Location>
+''])
       (fVhost "polis-wiki.s" [
         (fAuth {name="polis-wiki.s"; fn="/etc/www/polis_wiki/auth_digest";})
         (fForward "http://127.0.0.2:8005/")
@@ -136,6 +167,12 @@ in {
         ''    ServerAlias rpg-c0-wiki.s rpg-c0-w.memespace.net''
         (fAuth {name="rpg-c0-w.memespace.net"; fn="/etc/www/rpg_c0_wiki/auth_digest";})
         (fForward "http://127.0.0.2:8006/")
+      ])
+      (fVhost "rpg-pa.x.s" [
+        (fForward "http://127.0.0.2:8020/")
+      ])
+      (fVhost "i-pa.x.s" [
+        (fForward "http://127.0.0.2:8021/")
       ])
     ];
   };
@@ -149,12 +186,62 @@ in {
     };
   };
 
-  containers = c_vpn.cont {
+  services.postgresql = {
+    enable = true;
+    enableJIT = true;
+    initdbArgs = ["--data-checksums"];
+    ensureUsers = [{
+      name = "root";
+      ensureClauses = {
+        superuser = true;
+        createrole = true;
+        createdb = true;
+        login = true;
+      };
+    } {
+      name = "matrix-synapse";
+    }];
+  };
+  services.matrix-synapse = let
+    wgA = [l.net.addr."c_wg0"];
+  in {
+    enable = true;
+    extras = ["cache-memory"];
+    settings = {
+      registration_shared_secret_path = "/var/lib/matrix-synapse/auth/rss";
+      enable_metrics = true;
+      enable_registration = true;
+      registration_requires_token = true;
+      database.name = "psycopg2";
+      listeners = [{
+        bind_addresses = wgA;
+        port = 8009;
+        resources = [{compress = true; names = ["client"];}];
+        tls = false;
+      } {
+        bind_addresses = wgA;
+        port = 8008;
+        resources = [{compress = true; names = ["federation"];}];
+        # Change
+        tls = false;
+      } {
+        bind_addresses = wgA;
+        port = 8007;
+        resources = [];
+        type = "metrics";
+        tls = false;
+      }];
+    };
+  };
+
+  containers = let
+    dpath = "/var/lib/transmission/d";
+  in c_vpn.cont {
     services.transmission = {
       enable = true;
       downloadDirPermissions = "755";
       settings = {
-        download-dir = "/var/lib/transmission/d";
+        download-dir = dpath;
         incomplete-dir-enabled = false;
         incomplete-dir = "/var/lib/transmission/temp";
         peer-port = 54921;
@@ -166,13 +253,36 @@ in {
       };
       performanceNetParameters = true;
     };
-    # Default pre-startup script does not respect any local changes, but auth credential do not belong into nix store. Disable the script here.
-    systemd.services.transmission.serviceConfig.ExecStartPre = mkForce null;
+    systemd.services.transmission.serviceConfig = {
+      # Default pre-startup script does not respect any local changes, but auth credentials do not belong into nix store. Disable the script here.
+      ExecStartPre = mkForce null;
+      # Nix 24.05: Work around https://github.com/NixOS/nixpkgs/issues/258793
+      BindReadOnlyPaths = lib.mkForce [builtins.storeDir "/etc"];
+      RootDirectoryStartOnly = lib.mkForce false;
+      RootDirectory = lib.mkForce "";
+    };
+    boot.kernel.sysctl = {
+      "net.core.rmem_max" = 4194304;
+      "net.core.wmem_max" = 1048576;
+    };
+  } {
+    bindMounts = {
+      "${dpath}" = {
+        hostPath = "/mnt/s0/liel/media_gshare/d/";
+        isReadOnly = false;
+      };
+    };
+  };
+  boot.kernel.sysctl = {
+    # Transmission adjustments.
+    # 2024-10-30: Ineffective in containers; setting on host-level.
+    "net.core.rmem_max" = 4194304;
+    "net.core.wmem_max" = 1048576;
   };
   ### User / Group config
   # Define paired user/group accounts.
-  users = slib.mkUserGroups (with vars.userSpecs {}; default ++ [sophia rtanen ratheka openvpn]);
+  users = l.lib.mkUserGroups (with l.vars.userSpecs {}; default ++ [sophia ilzo ratheka openvpn stash]);
 
   # The NixOS release to be compatible with for stateful data such as databases.
-  system.stateVersion = "20.09";
+  system.stateVersion = "24.05";
 }

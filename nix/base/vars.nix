@@ -9,16 +9,16 @@ in {
   let
     sh_keys = keys.sh or [ssh_pub.sh_allison];
     ratheka_keys = keys.ratheka or [ssh_pub.gungnir.ratheka];
-    rtanen_keys = keys.rtanen or [ssh_pub.euphorbia.rtanen];
+    ilzo_keys = keys.rtanen or [ssh_pub.euphorbia.rtanen];
     sophia_keys = keys.sophia or [ssh_pub.sophia_wot];
   in rec {
-    sh = ["sh" 1000 (["wheel" "nix-users" "audio" "video" "sh_x" "stash" "pulse"] ++ (u2g.sh or [])) sh_keys {}];
-    sophia = ["sophia" 1006 (["nix-users" "audio" "video" "stash" "pulse"] ++ (u2g.sh or [])) sophia_keys {}];
-    rtanen = ["rtanen" 1007 ["nix-users" "audio" "stash" "pulse"] rtanen_keys {}];
-    ratheka = ["ratheka" 1008 ["audio" "video" "stash" "pulse"] ratheka_keys {}];
+    sh = ["sh" 1000 (["wheel" "nix-users" "audio" "video" "sh_x" "stash" "pulse-access" "game_pad" "input_game"] ++ (u2g.sh or [])) sh_keys {}];
+    sophia = ["sophia" 1006 (["nix-users" "audio" "video" "stash" "pulse-access" "game_pad" "input_game"] ++ (u2g.sh or [])) sophia_keys {}];
+    ilzo = ["ilzo" 1007 ["nix-users" "audio" "stash" "pulse-access"] ilzo_keys {}];
+    ratheka = ["ratheka" 1008 ["audio" "video" "stash" "pulse-access"] ratheka_keys {}];
     #root_sh = ["root_sh" 0 (["wheel" "root"]) sh_keys {home = "/root/sh";}];
-    prsw = ["prsw" 1001 (["audio" "video" "sh_x" "stash" "pulse"] ++ (u2g.prsw or [])) (keys.sh_prsw or []) {}];
-    prsw_net = ["prsw_net" 1005 ["audio" "video" "sh_x" "stash" "pulse"] (keys.sh_prsw or []) {}];
+    prsw = ["prsw" 1001 (["audio" "video" "sh_x" "stash" "pulse-access" "input_game"] ++ (u2g.prsw or [])) (keys.sh_prsw or []) {}];
+    prsw_net = ["prsw_net" 1005 ["audio" "video" "sh_x" "stash" "pulse-access" "input_game"] (keys.sh_prsw or []) {}];
     sh_x = ["sh_x" 1002 [] [] {}];
     sh_cbrowser = ["browsers_sh" 1003 ["sh_x"] (keys.sh_cbrowser or []) {home="/home/browsers/sh";}];
     stash = ["stash" 1004 [] (sh_keys ++ [ssh_pub.root_keiko]) {}];
@@ -31,6 +31,7 @@ in {
     openvpn = ["openvpn" 2001 [] [] {}];
     nix_mirror = ["nix_mirror" 2002 [] [ssh_pub.root_keiko] {home = "/var/cache/nix_mirror";}];
     bouncer = ["bouncer" 2003 [] [] {}];
+    wireguard = ["wireguard" 2004 [] [] {}];
     cc = ["cc" 2048 [] [] {}];
     dovecot-auth = ["dovecot-auth" 2050 [] [] {}];
     mail-sh = ["mail-sh" 2056 ["dspam"] [] {}];
@@ -43,7 +44,7 @@ in {
     default = [sh backup_client nix_mirror];
     monitoring = [mon_0 mon_1];
   };
-
+  
   iproute2 = {
     enable = true;
     rttablesExtraConfig = ''
@@ -123,14 +124,14 @@ IP_FIB_TRIE_STATS = yes;
 XFRM_ALGO = yes;
 XFRM_USER = yes;
 XFRM_MIGRATE = yes;
-INET6_XFRM_TUNNEL = option yes;
+#INET6_XFRM_TUNNEL = option yes;
 
 IPV6 = yes;
 INET6_AH = yes;
 
 IPV6_SIT = yes;
 IPV6_MULTIPLE_TABLES = yes;
-IPV6_FOU_TUNNEL = yes;
+IPV6_FOU_TUNNEL = mkForce yes;
 
 TCP_CONG_CUBIC = yes;
 DEFAULT_CUBIC = yes;
@@ -149,8 +150,11 @@ MII = yes;
       X86_PKG_TEMP_THERMAL = yes;
       X86_MSR = yes;
       X86_CPUID = yes;
+      X86_AMD_PSTATE = mkForce no;
 };
     base = {
+SND_SOC_INTEL_SOUNDWIRE_SOF_MACH = mkForce (option module); # workaround
+
 MODULE_SRCVERSION_ALL = yes;
 
 UNWINDER_ORC = yes;
@@ -201,6 +205,19 @@ BLK_DEV_RAM = yes;
 
 BINFMT_MISC = yes;
 PACKET = yes;
+
+# In-kernel contexts are unnecessarily privileged for this;
+# we use userspace implementations, instead.
+WIREGUARD = mkForce no;
+
+# Bluetooth: We don't use this, and it's an unnecessary attack vector. Force it off.
+BT = no;
+BT_HCIBTUSB_AUTOSUSPEND = mkForce (option no);
+BT_HCIBTUSB_MTK = mkForce (option no);
+BT_HCIUART = mkForce (option no);
+BT_HCIUART_QCA = mkForce (option no);
+BT_HCIUART_SERDEV = mkForce (option no);
+BT_QCA = mkForce (option no);
 };
 
     devFreq = {
@@ -240,7 +257,7 @@ EXT3_FS = yes;
 EXT4_FS = yes;
 BTRFS_FS = yes;
 
-ISO9660_FS = yes;
+#ISO9660_FS = yes;
 
 TRUSTED_KEYS = no;
 ENCRYPTED_KEYS = yes;
@@ -273,6 +290,7 @@ DM_MIRROR = yes;
 DM_RAID = yes;
 DM_ZERO = yes;
 DM_UEVENT = yes;
+DM_SWITCH = yes;
 FUSION_LOGGING = yes;
 
 BLK_DEV_NVME = yes;
@@ -295,7 +313,19 @@ USB_EHCI_HCD = yes;
 USB_EHCI_PCI = yes;
 USB_STORAGE = yes;
 };
-
+    
+    blkMultipath = {
+DM_MULTIPATH = yes;
+DM_MULTIPATH_QL = yes;
+DM_MULTIPATH_ST = yes;
+DM_MULTIPATH_HST = yes;
+DM_MULTIPATH_IOA = yes;
+SCSI_DH = yes;
+SCSI_DH_ALUA = module;
+SCSI_DH_RDAC = module;
+SCSI_DH_EMC = module;
+};
+    
     hwAudio = {
 SND_SOC = yes;
 SND_SOC_SOF_HDA = yes;
@@ -308,8 +338,8 @@ SND_SOC_SOF_HDA_AUDIO_CODEC = yes;
 SND_HDA_INTEL_HDMI_SILENT_STREAM = option yes;
 SND_SOC_SOF_TOPLEVEL = yes;
 SND_SOC_SOF_INTEL_TOPLEVEL = yes;
-SND_SOC_SOF_PCI = yes;
-SND_SOC_SOF_ACPI = yes;
+SND_SOC_SOF_PCI = mkForce yes;
+SND_SOC_SOF_ACPI = mkForce yes;
 SND_SOC_SOF_HDA_LINK = yes;
 SND_SOC_INTEL_SKYLAKE = yes;
 SND_SOC_INTEL_SKL = yes;
@@ -317,7 +347,7 @@ SND_SOC_INTEL_KBL = yes;
 SND_SOC_INTEL_CML_H = yes;
 SND_SOC_INTEL_CML_LP = yes;
 SND_SOC_SOF_ALDERLAKE = yes;
-SND_SOC_SOF_COFFEELAKE = yes;
+SND_SOC_SOF_COFFEELAKE = mkForce yes;
 SND_SOC_SPDIF = option module;
 SND_SOC_SIMPLE_AMPLIFIER = yes;
 SND_SOC_SIMPLE_MUX = yes;
@@ -336,16 +366,17 @@ SND_TIMER = yes;
     
     # It's typically fine to keep these as modules instead, which NixOS will do by default.
     termVideo = {
-AGP = no;
-I2C_ALGOBIT = yes;
+AGP = mkForce no;
+I2C_ALGOBIT = option yes;
 DRM = yes;
 DRM_SCHED = option yes;
 DRM_KMS_HELPER = option yes;
-DRM_TTM = option yes;
-DRM_TTM_HELPER = option yes;
+#DRM_TTM = option yes;
+#DRM_TTM_HELPER = mkForce (option yes);
 DRM_I915 = module;
 AMD_IOMMU_V2 = yes;
 DRM_AMDGPU = module;
+I2C_CHARDEV = yes; # DDC monitor control
 
 FRAMEBUFFER_CONSOLE = yes;
 FRAMEBUFFER_CONSOLE_DETECT_PRIMARY = yes;

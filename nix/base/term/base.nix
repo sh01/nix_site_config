@@ -1,43 +1,56 @@
-{pkgs, ...}:
+{pkgs, l, ...}:
 let
   slib = (pkgs.callPackage ../../lib {});
   vars = (pkgs.callPackage ../../base/vars.nix {});
-  dns = (import ../dns.nix) {};
 in {
   imports = [
-    ./boot.nix
+    ../../services/prom_exp_node.nix
   ];
 
   services = {
+    pipewire.enable = false;
+    libinput.enable = true;
+    displayManager = {
+      sddm = {
+        enable = true;
+        enableHidpi = true;
+      };
+      #defaultSession = "xfce";
+    };
+    
     xserver = {
       enable = true;
-      displayManager = {
-        startx.enable = true;
-        sx.enable = true;
-        sddm = {
-          enable = true;
-          enableHidpi = true;
-        };
-        #defaultSession = "xfce";
-      };
-      libinput.enable = true;
 
-      #windowManager.awesome.enable = true;
-      #desktopManager.plasma5.enable = true;
+      displayManager = {
+        sx.enable = true;
+        startx.enable = true;
+      };
+      
+      desktopManager = {
+        xfce = {
+          enable = true;
+          enableScreensaver = false;
+        };
+      };
+
       # Broken 2016-04-24 16.03.581.e409886
       #exportConfiguration = true;
+      serverFlagsSection = ''
+Option "BlankTime" "600"
+Option "StandbyTime" "0"
+Option "SuspendTime" "900"
+Option "OffTime" "1800"
+'';
     };
 
     dnsmasq = {
       enable = true;
-      extraConfig = ''
-interface=lo
-listen-address=10.231.1.1
-except-interface=eth_wifi
-except-interface=eth_lan
-except-interface=tun_msvpn
-server=/s/16.10.in-addr.arpa/5.5.5.3.2.5.8.1.d.9.d.f.ip6.arpa/fd9d:1852:3555::1
-'';
+      settings = {
+        interface = "lo";
+        listen-address = "10.231.1.1";
+        except-interface = ["eth_wifi" "eth_lan" "tun_msvpn"];
+        server = ["/s/16.10.in-addr.arpa/5.5.5.3.2.5.8.1.d.9.d.f.ip6.arpa/fd9d:1852:3555:101::1"] ++ l.dns.conf.nameservers;
+      };
     };
   };
 
@@ -49,7 +62,7 @@ server=/s/16.10.in-addr.arpa/5.5.5.3.2.5.8.1.d.9.d.f.ip6.arpa/fd9d:1852:3555::1
   };
   
   networking = {
-    search = dns.conf.search;
+    search = l.dns.conf.search;
     usePredictableInterfaceNames = false;
     nat = {
       enable = true;
@@ -81,12 +94,6 @@ if [ -x $LS/setup_user_dirs] . $LS/setup_user_dirs
 '';
     # DMA attack mitigation
     blacklistedKernelModules = ["firewire_ohci" "firewire_core" "firewire_sbp2"];
-  };
-
-  ### Services
-  services.openssh = {
-    enable = true;
-    passwordAuthentication = false;
   };
 
   ### User / Group config

@@ -1,0 +1,18 @@
+run sequential
+timeout 4096s
+
+timestamp
+metrics
+ignite-cpu
+verify
+tz
+times
+
+zlib -1
+skiplist -1
+
+cpu -1
+vm-rw 6
+vm-rw-bytes 4G
+memcpy -1
+tree -1
