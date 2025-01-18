@@ -13,7 +13,7 @@ in {
     ../../fix/19_9.nix
     ../../base/hw/intel
     l.ntpClient
-  ];
+  ] ++ [l.srv.wireguard];
 
   #environment.etc."nix/nix.conf".source = mkForce (builtins.readFile ../../base/nix.conf);
   ##### Host id stuff
@@ -40,6 +40,7 @@ in {
     };
     firewall.enable = false;
     resolvconf.extraConfig = "resolv_conf=/etc/__resolvconf.out";
+    useNetworkd = true;
 
     nftables = {
       enable = true;
