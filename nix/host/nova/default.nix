@@ -31,6 +31,7 @@ in {
     useDHCP = false;
     firewall.enable = false;
     networkmanager.enable = false;
+    useNetworkd = true;
 
     interfaces = {
       "eth0" = {
@@ -73,6 +74,7 @@ in {
 
   sound.enable = true;
   security.polkit.enable = true;
+  security.sudo.wheelNeedsPassword = false;
 
   fileSystems = {
     "/".device = "/dev/mapper/nova0-main";
