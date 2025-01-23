@@ -13,7 +13,7 @@ in {
     ../../fix/19_9.nix
     ../../base/hw/intel
     l.ntpClient
-  ];
+  ] ++ [l.srv.wireguard];
 
   #environment.etc."nix/nix.conf".source = mkForce (builtins.readFile ../../base/nix.conf);
   ##### Host id stuff
@@ -33,13 +33,13 @@ in {
         ];
         ipv6.routes = [
           { address = "fd9d:1852:3555::"; prefixLength = 48; via = "fd9d:1852:3555:200::1";}
-          { address = "::"; prefixLength = 0; via = "2001:470:7af3:1:1::1";}
         ];
       tempAddress = "disabled";
       };
     };
     firewall.enable = false;
     resolvconf.extraConfig = "resolv_conf=/etc/__resolvconf.out";
+    useNetworkd = true;
 
     nftables = {
       enable = true;
@@ -80,12 +80,12 @@ test -n "$(ip addr show eth_lan up)"
 '';
       };
       "SH_disks" = rec {
-        wantedBy = ["multi-user.target"];
+        #wantedBy = ["multi-user.target"];
         wants = ["multipathd.service"];
         after = wants;
         startLimitIntervalSec = 8;
         serviceConfig = {
-          Restart = "on-failure";
+          Restart = "no";
           RemainAfterExit = "yes";
         };
         path = with pkgs; [coreutils multipath-tools lvm2];

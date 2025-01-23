@@ -31,6 +31,7 @@ in {
     useDHCP = false;
     firewall.enable = false;
     networkmanager.enable = false;
+    useNetworkd = true;
 
     interfaces = {
       "eth0" = {
@@ -73,6 +74,7 @@ in {
 
   sound.enable = true;
   security.polkit.enable = true;
+  security.sudo.wheelNeedsPassword = false;
 
   fileSystems = {
     "/".device = "/dev/mapper/nova0-main";
@@ -93,12 +95,16 @@ in {
       displayManager = {
         startx.enable = true;
       };
-      
-      extraConfig = mkForce ''
-Section "ServerFlags"
+      enableCtrlAltBackspace = true;
+      serverFlagsSection = mkForce ''
         Option "AutoEnableDevices" "false"
         Option "AutoAddDevices" "false"
-EndSection
+        Option "StandbyTime" "0"
+        Option "SuspendTime" "0"
+        Option "OffTime" "0"
+'';
+      monitorSection = ''
+      Option "DPMS" "false"
 '';
     };
   };
@@ -106,7 +112,7 @@ EndSection
 
   ### User / Group config
   # Define paired user/group accounts.
-  users = slib.mkUserGroups (with vars.userSpecs {}; default ++ [stash]);
+  users = slib.mkUserGroups (with vars.userSpecs {}; default ++ [alyssa_calvaria stash]);
 
   # The NixOS release to be compatible with for stateful data such as databases.
   system.stateVersion = "21.11";

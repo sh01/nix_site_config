@@ -46,7 +46,7 @@ let
           { target_label = "__address__"; replacement = addr; source_labels = [];}
         ];
   };
-  nft_configs = [{targets = ["localhost:9102"];}];
+  nft_configs = [{targets = ["localhost:9103"];}];
   node_configs = port:
     let
       hConfig = hn:
