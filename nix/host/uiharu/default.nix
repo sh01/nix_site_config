@@ -54,7 +54,7 @@
 
   ### User / Group config
   # Define paired user/group accounts.
-  users = l.lib.mkUserGroups (with l.vars.userSpecs {}; default);
+  users = l.lib.mkUserGroups (with l.vars.userSpecs {}; default ++ [bouncer]);
 
   # The NixOS release to be compatible with for stateful data such as databases.
   system.stateVersion = "24.05";
