@@ -174,6 +174,16 @@ DocumentRoot /var/www/
       (fVhost "i-pa.x.s" [
         (fForward "http://127.0.0.2:8021/")
       ])
+      (fVhost "m-ew.wg.s" [
+        (''
+DocumentRoot ${pkgs.element-web}
+        <Location />
+          <Limit GET POST OPTIONS>
+            Require all granted
+          </Limit>
+        </Location>
+'')
+      ])
     ];
   };
 
@@ -281,7 +291,7 @@ DocumentRoot /var/www/
   };
   ### User / Group config
   # Define paired user/group accounts.
-  users = l.lib.mkUserGroups (with l.vars.userSpecs {}; default ++ [sophia ilzo ratheka openvpn stash]);
+  users = l.lib.mkUserGroups (with l.vars.userSpecs {}; default ++ [sophia ilzo ratheka openvpn stash alyssa]);
 
   # The NixOS release to be compatible with for stateful data such as databases.
   system.stateVersion = "24.05";

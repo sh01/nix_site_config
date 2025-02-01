@@ -23,6 +23,7 @@ in {
     sh_cbrowser = ["browsers_sh" 1003 ["sh_x"] (keys.sh_cbrowser or []) {home="/home/browsers/sh";}];
     stash = ["stash" 1004 [] (sh_keys ++ [ssh_pub.root_keiko]) {}];
     alyssa_calvaria = ["alyssa" 1205 ["audio" "video" "pulse-access"] [ssh_pub.calvaria.alyssa ssh_pub.zeno.alyssa] {}];
+    alyssa = ["alyssa" 1205 [] [ssh_pub.zeno.alyssa] {}];
 
     ### Host-user remote sets
     sh_yalda = ["sh_yalda" 1536 [] [(ssho_gitannex + ssh_pub.yalda.sh)] {}];
