@@ -14,7 +14,7 @@ in pkgs.stdenv.mkDerivation rec {
     aiohttp-session
     ppkgs.aiohttp-security
     peewee
-    pydantic
+    pydantic_1
     bcrypt
     python-socketio
   ]));
