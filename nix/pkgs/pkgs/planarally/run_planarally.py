@@ -2,6 +2,8 @@
 
 # A wrapper script for planarally, to allow running it from the nix store while
 # keeping data in separate runtime directories.
+# 
+# Unhandled: templates/
 
 from os.path import dirname, join, realpath
 import sys
@@ -49,6 +51,7 @@ def main():
 
   import src.utils
   src.utils.STATIC_DIR = Path(join(code_dir, b"static").decode(*_code_args))
+  src.utils.ASSETS_DIR = Path(join(rundir, b"assets").decode(*_code_args))
 
   from src.utils import FILE_DIR
   print(f'Running planarally on FILE_DIR: {FILE_DIR:}')
