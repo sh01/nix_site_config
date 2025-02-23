@@ -3,7 +3,7 @@
 # A wrapper script for planarally, to allow running it from the nix store while
 # keeping data in separate runtime directories.
 # 
-# Unhandled: templates/
+# Unhandled: templates/ VERSION
 
 from os.path import dirname, join, realpath
 import sys
