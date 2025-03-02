@@ -179,6 +179,7 @@ in rec {
   nix = {
     settings = {
       experimental-features = "nix-command flakes";
+      flake-registry = "";
       require-sigs = true;
       trusted-public-keys = lib.mkForce [];
       trusted-substituters = lib.mkForce [];
