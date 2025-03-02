@@ -120,6 +120,7 @@ in with pkgs; rec {
   ### Advanced file management
   AFM = P "AFM" [
     gitAndTools.git-annex
+    rippkgs
   ];
 
   cliStd = P "cliStd" [base baseDoc AFM];
