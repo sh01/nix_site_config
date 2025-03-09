@@ -130,7 +130,6 @@ echo "Done."
     planarally
   ];
 
-  sound.enable = false;
   security.polkit.enable = false;
   fileSystems = {
     "/" = { device = "/dev/mapper/root"; options=["discard" "ssd" "noatime" "nodiratime" "space_cache=v2"];};

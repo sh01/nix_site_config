@@ -46,22 +46,32 @@
     #libpulseaudio = null;
     #libtheora = null;
     #libvorbis = null;
+    graphviz = pkgs.graphviz-nox;
   };
   nixpkgs.overlays = [
     (self: super: {
+      x11Support = false;
+      libX11Support = false;
+      guiSupport = false;
+      withGui = false;
+      gtkSupport = false;
+      vulkanSupport = false;
+
+      enableX11 = false;
+      enableGl = false;
+      enableWayland = false;
+      
       openfecSupport = false;
       pulseaudioSupport = false;
       soxSupport = false;
-      enableX11 = false;
-      enableWayland = false;
       enableAlsa = false;
       libGLSupported = false;
       withGtk3 = false;
-      enableGl = false;
       enableCocoa = false;
+
+      ffmpegVariant = "headless";
     })
   ];
 
   fonts.fontconfig.enable = false;
-  environment.noXlibs = true;
 }

@@ -17,7 +17,7 @@
   systemd.services.SH_do_pre = rec {
     wantedBy = ["digitalocean-metadata.service"];
     before = wantedBy;
-    path = [pkgs.iproute];
+    path = [pkgs.iproute2];
     script = ''
     ip addr replace 169.254.169.15/24 dev eth0
     '';

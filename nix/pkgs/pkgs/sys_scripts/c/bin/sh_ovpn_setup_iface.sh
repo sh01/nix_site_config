@@ -1,5 +1,5 @@
 #!@bash@/bin/bash
-export PATH=@iproute@/bin:@coreutils@/bin
+export PATH=@iproute2@/bin:@coreutils@/bin
 
 # Do openvpn interface setup.
 # This is designed to do the right thing for pure-ipv6 tun interfaces, since

@@ -156,7 +156,7 @@ in rec {
     gvfs.package = pkgs.gvfs.override { gnomeSupport = false; };
     xserver = {
       enableCtrlAltBackspace = true;
-      videoDrivers = ["intel"];
+      videoDrivers = [];
       # Logitech Marble tweaks
       extraConfig = ''
       Section "InputClass"

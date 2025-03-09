@@ -9,7 +9,7 @@ pkgs.substituteAllFiles {
   name = "SH_scripts";
   bash = pkgs.bash;
   python3 = pkgs.python3;
-  iproute2 = pkgs.iproute;
+  iproute2 = pkgs.iproute2;
 
   src = ./s;
   files = ["share" "bin"];

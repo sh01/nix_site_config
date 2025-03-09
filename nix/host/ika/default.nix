@@ -37,7 +37,7 @@ in {
         address = ["24.199.109.57/20"];
         networkConfig = { Description = ".."; };
         routes = [{
-          routeConfig.Gateway = "24.199.96.1";
+          Gateway = "24.199.96.1";
         }];
         #dns = ["8.8.8.8"];
       };

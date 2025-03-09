@@ -105,7 +105,6 @@ test -e /dev/mapper/a7-main
     };
   };
   
-  sound.enable = false;
   security.polkit.enable = false;
 
   environment.etc."resolv.conf" = l.dns.resolvConf;
