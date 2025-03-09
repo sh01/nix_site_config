@@ -4,7 +4,7 @@
   services = {
     SH_route_setup = {
       restartIfChanged = true;
-      path = [pkgs.iproute];
+      path = [pkgs.iproute2];
       wantedBy = ["network.target"];
       description = "SH route setup";
       script = ''

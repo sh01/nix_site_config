@@ -72,10 +72,9 @@ Option "OffTime" "1800"
   };
   
   hardware = {
-    opengl = {
+    graphics = {
       enable = true;
-      driSupport = true;
-      driSupport32Bit = true;
+      enable32Bit = true;
     };
     pulseaudio = {
       enable = true;
@@ -83,8 +82,6 @@ Option "OffTime" "1800"
     };
   };
   
-  sound.enable = true;
-
   boot = {
     #loader.grub.enable = false;
     enableContainers = true;

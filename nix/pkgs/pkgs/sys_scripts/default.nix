@@ -8,7 +8,7 @@ stdenv.mkDerivation {
   src = ./c;
   python2 = pkgs.python;
   bash = pkgs.bash;
-  iproute = pkgs.iproute;
+  iproute2 = pkgs.iproute2;
   coreutils = pkgs.coreutils;
   patchPhase = ''
     substituteAllInPlace bin/ifup.py

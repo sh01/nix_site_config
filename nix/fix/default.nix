@@ -25,5 +25,6 @@ in {
       #};
     #};
     prometheus_2 = super.prometheus_2.overrideAttrs (old: { doCheck = false; });
+    gvfs = super.gvfs.override { samba = null; };
   };
 }

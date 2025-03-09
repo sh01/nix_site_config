@@ -1,4 +1,4 @@
-{pkgs}: with pkgs // pkgs.xorg; [
+{lib, pkgs, is32}: with pkgs // pkgs.xorg; [
   # base libs.
   glibc libcxx stdenv.cc.cc.lib curl.out glew.out glew110.out libpng zlib freetype eject bzip2.out xz.out gmp
   libpng12 # Portal 1
@@ -27,11 +27,10 @@
   # gnome3.gtk
   ncurses5
   gnome2.GConf pango.out glib gtk2-x11
-  python3Packages.pygame python3Packages.pygame_sdl2 python3Packages.pygame-gui
   glib.out
   icu
   # Audio stuff.
-  alsaLib libpulseaudio openal alsaPlugins libvorbis libogg libsndfile.out flac.out libmad fluidsynth flite
+  alsa-lib libpulseaudio openal alsa-plugins libvorbis libogg libsndfile.out flac.out libmad fluidsynth flite
   # Networking
   nss nspr
   # File parsing
@@ -45,9 +44,11 @@
   # (openssl_1_0_2.overrideAttrs ignoreVulns).out
   libgcrypt nettle openssl.out libkrb5 openldap gnutls.out
   # misc
-  util-linux.out util-linux.lib libgpgerror
+  util-linux.out util-linux.lib libgpg-error
   # Goldberg steam emu
   # protobuf3_9
   protobuf
-  utillinux.out libgpgerror at-spi2-atk at-spi2-core
-]
+  utillinux.out at-spi2-atk at-spi2-core
+] ++
+  # 2024-03-07: Broken on x86
+  lib.optionals (!is32) [python3Packages.pygame python3Packages.pygame_sdl2 python3Packages.pygame-gui]

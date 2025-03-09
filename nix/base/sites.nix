@@ -29,7 +29,7 @@ in mapAttrs' (n: v: {
             enable = true;
             address = ["10.17.1.${toString num}/24" "${addr.local}/64"];
             routes = [{
-              routeConfig.Gateway = "10.17.1.1";
+              Gateway = "10.17.1.1";
             }];
           };
         };
