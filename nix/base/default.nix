@@ -156,7 +156,7 @@ in rec {
     gvfs.package = pkgs.gvfs.override { gnomeSupport = false; };
     xserver = {
       enableCtrlAltBackspace = true;
-      videoDrivers = ["intel"];
+      videoDrivers = [];
       # Logitech Marble tweaks
       extraConfig = ''
       Section "InputClass"
@@ -179,6 +179,7 @@ in rec {
   nix = {
     settings = {
       experimental-features = "nix-command flakes";
+      flake-registry = "";
       require-sigs = true;
       trusted-public-keys = lib.mkForce [];
       trusted-substituters = lib.mkForce [];

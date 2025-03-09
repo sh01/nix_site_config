@@ -54,16 +54,18 @@ in rec {
     unzip
     p7zip
   ];
-  sysPkgsPrsw = sysPkgsBase ++ (with lpkgs; [
+  sysPkgsPrsw = sysPkgsBase ++ (with lpkgs; let
+    wineA = x: x.override {netapiSupport = false;};
+  in [
     SH_dep_ggame
     SH_dep_ggame_rg
     SH_dep_ggame32
     SH_dep_ggame32_rg
     
     wineWowPackages.fonts
-    wineWowPackages.stableFull
+    (wineA wineWowPackages.stableFull)
     dxvk_2
-    vkd3d-proton
+    (vkd3d-proton.override {wine = (wineA wine);})
 
     lutris-free
 
@@ -77,8 +79,8 @@ in rec {
     vulkan-tools
     # Binaries used by libs
     pkgs.xorg.xrandr
-    gnome3.zenity
-    xdg_utils
+    zenity
+    xdg-utils
     xdg-user-dirs
   ]);
   

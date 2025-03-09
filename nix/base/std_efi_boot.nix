@@ -20,7 +20,7 @@
     };
 
     loader.efi = {
-      canTouchEfiVariables = true;
+      #canTouchEfiVariables = true;
       efiSysMountPoint = "/boot";
     };
 
@@ -32,7 +32,7 @@
       splashImage = null;
 
       efiSupport = true;
-      #efiInstallAsRemovable = true;
+      efiInstallAsRemovable = true;
     };
   };
 

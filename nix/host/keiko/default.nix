@@ -13,6 +13,7 @@ in {
     ../../fix/19_9.nix
     ../../base/hw/intel
     l.ntpClient
+    (l.call ../../base/std_efi_boot.nix {structuredExtraConfig = (l.call ./kernel_conf.nix {});})
   ] ++ [l.srv.wireguard];
 
   #environment.etc."nix/nix.conf".source = mkForce (builtins.readFile ../../base/nix.conf);
@@ -52,6 +53,7 @@ in {
     SUBSYSTEM=="net", ACTION=="add", ATTR{address}=="14:da:e9:92:4a:ae", KERNEL=="eth*", NAME="eth_lan"
     SUBSYSTEM=="net", ACTION=="add", ATTR{address}=="00:1e:67:df:b2:64", KERNEL=="eth*", NAME="eth_lan"
     SUBSYSTEM=="net", ACTION=="add", ATTR{address}=="40:8d:5c:cd:ec:59", KERNEL=="eth*", NAME="eth_lan"
+    SUBSYSTEM=="net", ACTION=="add", ATTR{address}=="74:56:3c:9c:15:66", KERNEL=="eth*", NAME="eth_lan"
   '';
 
   ### System profile packages
@@ -103,20 +105,19 @@ test -e /dev/mapper/a7-main
     };
   };
   
-  sound.enable = false;
   security.polkit.enable = false;
 
   environment.etc."resolv.conf" = l.dns.resolvConf;
 
   fileSystems = let
     baseOpts = ["noatime" "nodiratime"];
-    btrfsOpts = baseOpts ++ ["space_cache" "autodefrag"];
+    btrfsOpts = baseOpts ++ ["autodefrag"];
     btrfsOptsNA = btrfsOpts ++  ["noauto"];
   in {
-    "/" = { label = "keiko_root1"; options=btrfsOpts; };
-    "/boot" = { label = "keiko_boot1"; options=["noauto"] ++ baseOpts; };
-    "/mnt/a0" = { device = "/dev/mapper/a0"; options = btrfsOptsNA; };
-    "/mnt/a1" = { device = "/dev/mapper/a1"; options = btrfsOptsNA; };
+    "/" = { device = "/dev/mapper/root"; options=btrfsOpts; };
+    "/boot" = { device = "/dev/disk/by-partlabel/EFI_sys"; options=["noauto"] ++ baseOpts; };
+    #"/mnt/a0" = { device = "/dev/mapper/a0"; options = btrfsOptsNA; };
+    #"/mnt/a1" = { device = "/dev/mapper/a1"; options = btrfsOptsNA; };
     "/mnt/a7" = { device = "/dev/mapper/a7"; options = btrfsOptsNA; };
   };
 
@@ -136,13 +137,11 @@ test -e /dev/mapper/a7-main
   # boot.loader.initScript.enable = true;
   hardware.cpu.intel.updateMicrocode = true;
   boot = {
-    kernelPackages = pkgs.linuxPackagesFor (callPackage ../../base/default_kernel.nix {structuredExtraConfig = (l.call ./kernel_conf.nix {});});
-    blacklistedKernelModules = ["snd" "rfkill" "fjes" "8250_fintek" "eeepc_wmi" "autofs4" "psmouse"] ++ ["firewire_ohci" "firewire_core" "firewire_sbp2"];
     initrd = {
       luks.devices = {
-        "luksVg0" = {
-          device = "/dev/disk/by-partlabel/keiko_vg0";
-          preLVM = true;
+        "root" = {
+          device = "/dev/disk/by-partlabel/keiko_root";
+          #preLVM = true;
           #keyFile = "/dev/disk/by-partlabel/keiko_key1";
           #keyFileSize = 64;
         };
@@ -154,8 +153,7 @@ test -e /dev/mapper/a7-main
     loader.grub = {
       enable = true;
       #device = "/dev/disk/by-id/usb-SanDisk_Cruzer_Blade_4C532000070826116035-0:0";
-      device = "/dev/disk/by-id/ata-WDC_WD60EFRX-68L0BN1_WD-WX11DB56ZPT9";
-      fsIdentifier = "label";
+      #device = "/dev/disk/by-id/ata-WDC_WD60EFRX-68L0BN1_WD-WX11DB56ZPT9";
       memtest86.enable = true;
       splashImage = null;
     };

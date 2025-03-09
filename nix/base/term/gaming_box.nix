@@ -26,7 +26,7 @@ in {
   environment.systemPackages = [(callPackage ../../pkgs/pkgs/meta {}).gamingBox];
 
   services = {
-    xserver.videoDrivers = ["intel" "amdgpu"];
+    xserver.videoDrivers = ["amdgpu"];
     uptimed.enable = true;
   };
 

@@ -112,7 +112,7 @@ in with pkgs; rec {
   baseDoc = P "baseDoc" [
     man-pages
     man-db
-    posix_man_pages
+    man-pages-posix
     libcap.doc
     ascii
   ];
@@ -120,6 +120,7 @@ in with pkgs; rec {
   ### Advanced file management
   AFM = P "AFM" [
     gitAndTools.git-annex
+    rippkgs
   ];
 
   cliStd = P "cliStd" [base baseDoc AFM];
@@ -163,9 +164,9 @@ in with pkgs; rec {
   ];
 
   audio = P "audio" [
-    alsaOss
-    alsaPlugins
-    alsaUtils
+    alsa-oss
+    alsa-plugins
+    alsa-utils
   ];
 
   video = P "video" [
@@ -183,7 +184,6 @@ in with pkgs; rec {
   xorg = with pkgs.xorg; P "xorg" [
     xf86inputsynaptics
     xf86inputevdev
-    xf86videointel
     xf86videoati
     xorg_sys_opengl
 
@@ -287,8 +287,9 @@ in with pkgs; rec {
   ];
 
   games = P "games" [
-    cataclysmDDA.git.curses
-    cataclysm-dda-git
+    # Borked 2025-03-05
+    #cataclysmDDA.git.curses
+    #cataclysm-dda-git
     crawl
     freeorion
     wesnoth

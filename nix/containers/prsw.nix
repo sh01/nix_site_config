@@ -16,12 +16,11 @@ in {
   #services.envfs.enable = true;
   systemd.services = srvs;
   
-  hardware.opengl = {
+  hardware.graphics = {
     extraPackages = [pkgs.amdvlk];
     extraPackages32 = [pkgs.driversi686Linux.amdvlk];
     enable = true;
-    driSupport = true;
-    driSupport32Bit = true;
+    enable32Bit = true;
   };
   
   ### User / Group config
