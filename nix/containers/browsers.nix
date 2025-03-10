@@ -27,5 +27,10 @@ in {
     search = l.dns.conf.search;
   };
 
-  environment.systemPackages = with pkgs; [(pkgs.callPackage ../pkgs/pkgs/scripts {}) firefox chromium] ++ sysPkgs;
+  environment.systemPackages = with pkgs; [
+    (pkgs.callPackage ../pkgs/pkgs/scripts {})
+    # 2025-03-10: Needs >=32GB ram to build
+    #firefox
+    chromium
+  ] ++ sysPkgs;
 }
