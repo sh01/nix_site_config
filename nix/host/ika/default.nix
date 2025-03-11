@@ -69,7 +69,6 @@ in {
   environment.etc."nft.conf".text = l.call ./nft.nix {};
   systemd.services = nft.services;
 
-  sound.enable = false;
   security.polkit.enable = false;
 
   # Services config

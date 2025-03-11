@@ -10,7 +10,7 @@
   hostSys = mapAttrs (n: h: h.system) (import ./host);
   hosts = mkDerivation {
     name = "_site_hosts";
-    buildInputs = with hostSys; [bw0 liel uiharu nova keiko yalda];
+    buildInputs = with hostSys; [bw0 liel uiharu nova keiko ika yalda];
     phases = ["buildPhase"];
     buildPhase = ''
       mkdir $out
