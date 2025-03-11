@@ -19,9 +19,12 @@ in {
   ];
 
   ### Boot config
-  boot.initrd.luks.devices."root" = {
-    device = "/dev/disk/by-partlabel/nova_vg0";
-    keyFile = "/dev/disk/by-partlabel/nova_key0";
+  boot = {
+    blacklistedKernelModules = ["uas"];
+    initrd.luks.devices."root" = {
+      device = "/dev/disk/by-partlabel/nova_vg0";
+      keyFile = "/dev/disk/by-partlabel/nova_key0";
+    };
   };
 
   ### Networking

@@ -33,6 +33,7 @@ in {
   ### Boot config
   boot = {
     kernelParams = ["panic=1" "boot.panic_on_fail" "usb-storage.quirks=174c:55aa:u"];
+    blacklistedKernelModules = ["uas"];
     kernel.sysctl = {
       "net.ipv4.ip_forward" = mkForce true;
       "net.ipv4.conf.all.forwarding" = mkForce true;

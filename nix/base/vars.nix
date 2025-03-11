@@ -153,7 +153,8 @@ MII = yes;
       X86_MSR = yes;
       X86_CPUID = yes;
       X86_AMD_PSTATE = mkForce no;
-};
+    };
+    
     base = {
 SND_SOC_INTEL_SOUNDWIRE_SOF_MACH = mkForce (option module); # workaround
 
@@ -389,8 +390,14 @@ KEYBOARD_ATKBD = yes;
 VT = no;
 DRM = no;
 };
+    noUAS = {
+      # The UAS USB storage driver appears incompatible with accessing partitions by name (for keyFile uses) on initramfs.
+      # This can be overridden for specific USB devices via kernelParam "usb-storage.quirks=....:....:u"; however, disabling
+      # the driver entirely is a more robust option.
+      USB_UAS = no;
+    };
   };
-
+  
   kernelPatches = [
     #{ name = "CVE-2016-5195-fix"; patch = ./cve-2016-5195_v4.4.patch; }
   ];
