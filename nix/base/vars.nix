@@ -102,7 +102,6 @@ IP_NF_TARGET_REJECT = yes;
 IP_NF_MANGLE = yes;
 IP_NF_RAW = yes;
 IP_NF_SECURITY = yes;
-IP_NF_ARPTABLES = yes;
 
 NF_DEFRAG_IPV6 = yes;
 NF_REJECT_IPV6 = yes;
@@ -152,7 +151,6 @@ MII = yes;
       X86_PKG_TEMP_THERMAL = yes;
       X86_MSR = yes;
       X86_CPUID = yes;
-      X86_AMD_PSTATE = mkForce no;
     };
     
     base = {
@@ -299,6 +297,7 @@ FUSION_LOGGING = yes;
 BLK_DEV_NVME = yes;
 NVME_CORE = yes;
 NVME_HWMON = yes;
+NVME_AUTH = mkForce (option yes);
 ATA = yes;
 SATA_AHCI = yes;
 };
@@ -336,7 +335,6 @@ SND_SOC_INTEL_SKL_HDA_DSP_GENERIC_MACH = yes;
 SND_HDA_I915 = yes;
 SND_HDA_GENERIC = yes;
 SND_HDA_CODEC_HDMI = yes;
-SND_SOC_INTEL_SKYLAKE_HDAUDIO_CODEC = yes;
 SND_SOC_SOF_HDA_AUDIO_CODEC = yes;
 SND_HDA_INTEL_HDMI_SILENT_STREAM = option yes;
 SND_SOC_SOF_TOPLEVEL = yes;
@@ -344,13 +342,8 @@ SND_SOC_SOF_INTEL_TOPLEVEL = yes;
 SND_SOC_SOF_PCI = mkForce yes;
 SND_SOC_SOF_ACPI = mkForce yes;
 SND_SOC_SOF_HDA_LINK = yes;
-SND_SOC_INTEL_SKYLAKE = yes;
-SND_SOC_INTEL_SKL = yes;
-SND_SOC_INTEL_KBL = yes;
-SND_SOC_INTEL_CML_H = yes;
-SND_SOC_INTEL_CML_LP = yes;
 SND_SOC_SOF_ALDERLAKE = yes;
-SND_SOC_SOF_COFFEELAKE = mkForce yes;
+SND_SOC_SOF_APOLLOLAKE = yes;
 SND_SOC_SPDIF = option module;
 SND_SOC_SIMPLE_AMPLIFIER = yes;
 SND_SOC_SIMPLE_MUX = yes;
@@ -377,7 +370,6 @@ DRM_KMS_HELPER = option yes;
 #DRM_TTM = option yes;
 #DRM_TTM_HELPER = mkForce (option yes);
 DRM_I915 = module;
-AMD_IOMMU_V2 = yes;
 DRM_AMDGPU = module;
 I2C_CHARDEV = yes; # DDC monitor control
 
