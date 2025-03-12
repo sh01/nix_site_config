@@ -188,7 +188,13 @@ in {
     enableEmergencyMode = false;
     # Put a getty on serial console.
     services."serial-getty@ttyS0".enable = true;
-    network.wait-online.ignoredInterfaces = ["eth_wan1" "tun6_0" "tun6_1"];
+    #network.wait-online.ignoredInterfaces = ["eth_wan1" "eth_l_wifi" "eth_l_wifi_g" "tun6_0" "tun6_1"];
+    network.wait-online.extraArgs = [
+      "-i" "lo"
+      "-i" "c_wg0"
+      "-i" "eth_l_wired"
+      "-i" "eth_wan0"
+    ];
   };
   
   # Name network devices statically based on MAC address
