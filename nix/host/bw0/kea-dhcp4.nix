@@ -17,7 +17,7 @@ in {
     };
     "interfaces-config" = {
       "dhcp-socket-type" = "raw";
-      "interfaces" = [ "eth_l_wired/10.17.1.1" "eth_l_wifi" "eth_l_wifi_g" ];
+      "interfaces" = [ "br_l_wired/10.17.1.1" "br_l_wifi" "br_l_wifi_g" ];
     };
     "lease-database" = {
       type = "memfile";
@@ -29,13 +29,13 @@ in {
     "shared-networks" = [
       {
         name = "lan0";
-        interface = "eth_l_wired";
+        interface = "br_l_wired";
 
         subnet4 = [
           {
             id = 1;
             subnet = "10.17.1.0/24";
-            interface = "eth_l_wired";
+            interface = "br_l_wired";
             pools = [{"pool" = "10.17.1.128-10.17.1.254";}];
             "option-data" = (optDef "1") ++ optSearch;
             reservations = [
@@ -49,7 +49,7 @@ in {
           } {
             id = 2;
             subnet = "10.17.8.0/24";
-            interface = "eth_l_wired";
+            interface = "br_l_wired";
             pools = [{pool = "10.17.8.0-10.17.8.254";}];
             reservations = [
               (Re "01" "1")
@@ -69,7 +69,7 @@ in {
       {
         id = 3;
         subnet = "10.17.2.0/24";
-        interface = "eth_l_wifi";
+        interface = "br_l_wifi";
         pools = [{pool = "10.17.2.16-10.17.2.254";}];
         "option-data" = (optDef "2") ++ optSearch;
         reservations = [
@@ -86,7 +86,7 @@ in {
       } {
         id = 4;
         subnet = "10.17.3.0/24";
-        interface = "eth_l_wifi_g";
+        interface = "br_l_wifi_g";
         pools = [{pool = "10.17.3.16-10.17.3.254";}];
         "option-data" = (optDef "3");
 	    }
