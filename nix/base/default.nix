@@ -55,6 +55,7 @@ in rec {
   boot.kernel.sysctl = {
     "kernel.unprivileged_bpf_disabled" = 1;
     "fs.suid_dumpable" = 1;
+    "kernel.dmesg_restrict" = 0;
   };
   
   environment.shellAliases = {
