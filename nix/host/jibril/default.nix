@@ -30,10 +30,18 @@ in rec {
   
   ### Networking
   networking = l.netHostInfo // {
-    hostName = "jibril";
     useNetworkd = true;
+    interfaces."eth_lan" = {
+      useDHCP = true;
+    };
   };
-  systemd.network = l.netX "eth_lan";
+  systemd.network = l.netX "eth_lan" // {
+    networks."x" = {
+      address = [];
+      routes = [];
+      DHCP = "yes";
+    };
+  };
   
   services.udev.extraRules = (builtins.readFile ./udev.rules);
   # powerManagement.cpuFreqGovernor = "powersave";
