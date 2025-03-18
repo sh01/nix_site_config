@@ -15,6 +15,9 @@ in {
     firewall.enable = false;
     networkmanager.enable = false;
 
+    # hard-disable DHCP for container interfaces
+    inherit (cont) interfaces;
+
     nftables = {
       enable = true;
       ruleset = (nft.conf_simple config.l.ext_ports_t);

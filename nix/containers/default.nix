@@ -96,6 +96,12 @@ in rec {
       { modifier = "rw"; node = "/dev/input/by-id/*joystick";}
     ];
   };
+
+  interfaces = {
+    "ve-prsw".useDHCP = false;
+    "ve-prsw-net".useDHCP = false;
+    "ve-browsers".useDHCP = false;
+  };
   
   c = rks: uks: {
     browsers = {
