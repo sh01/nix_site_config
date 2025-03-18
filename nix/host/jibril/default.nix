@@ -10,6 +10,7 @@ in rec {
   imports = with l.conf; [
     default
     site
+    ../../fix
     ./hardware-configuration.nix
     ../../base/hw/intel
     (l.call ../../base/term/desktop.nix)
