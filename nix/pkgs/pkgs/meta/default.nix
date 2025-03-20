@@ -298,8 +298,7 @@ in with pkgs; rec {
     #warzone2100
   ];
   
-  gui = P "gui" [fonts xorg xlibs guiMisc tilda konsole (import ../kde_conf) (pkgs.callPackage ../scripts {})];
-
+  gui = P "gui" [fonts xorg xlibs guiMisc tilda konsole (pkgs.callPackage ../kde_conf {}) (pkgs.callPackage ../scripts {})];
 
   sys_terminal_wired = P "sys_terminal_wired" [
     cliStd
