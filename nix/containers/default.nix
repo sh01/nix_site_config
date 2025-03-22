@@ -63,9 +63,10 @@ in rec {
     SH_dep_ggame32_rg
     
     wineWowPackages.fonts
-    (wineA wineWowPackages.stableFull)
+    wineWowPackages.stableFull
+    samba # ntlm_auth used by wine
     dxvk_2
-    (vkd3d-proton.override {wine = (wineA wine);})
+    vkd3d-proton
 
     lutris-free
 

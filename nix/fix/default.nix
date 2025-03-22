@@ -13,8 +13,6 @@ in {
       prometheus = sup.prometheus.overrideAttrs (old: { doCheck = false; });
       prometheus_2 = sup.prometheus_2.overrideAttrs (old: { doCheck = false; });
       # Purge unnecessary deps
-      samba = null;
-      
       zeroconfSupport = false;
       avahiSupport = false;
       
