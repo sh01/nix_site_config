@@ -10,6 +10,7 @@ in rec {
   imports = with l.conf; [
     default
     site
+    ../../fix
     ./hardware-configuration.nix
     ../../base/hw/intel
     (l.call ../../base/term/desktop.nix)
@@ -30,10 +31,18 @@ in rec {
   
   ### Networking
   networking = l.netHostInfo // {
-    hostName = "jibril";
     useNetworkd = true;
+    interfaces."eth_lan" = {
+      useDHCP = true;
+    };
   };
-  systemd.network = l.netX "eth_lan";
+  systemd.network = l.netX "eth_lan" // {
+    networks."x" = {
+      address = [];
+      routes = [];
+      DHCP = "yes";
+    };
+  };
   
   services.udev.extraRules = (builtins.readFile ./udev.rules);
   # powerManagement.cpuFreqGovernor = "powersave";

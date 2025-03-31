@@ -8,23 +8,26 @@ let
   };
 in {
   nixpkgs.overlays = [
-    (final: prev: {
+    (self: sup: {
       # Tests borked as of 24.05
-      prometheus = prev.prometheus.overrideAttrs (old: { doCheck = false; });
+      prometheus = sup.prometheus.overrideAttrs (old: { doCheck = false; });
+      prometheus_2 = sup.prometheus_2.overrideAttrs (old: { doCheck = false; });
       # Purge unnecessary deps
-      mpv-unwrapped = prev.mpv-unwrapped.override { nv-codec-headers-11 = null; waylandSupport = false;};
+      zeroconfSupport = false;
+      avahiSupport = false;
+      
+      #waylandSupport = false;
+      
+      withNvcodec = false;
+      withNvdec = false;
+      nv-codec-headers-9 = null;
+      nv-codec-headers-10 = null;
+      nv-codec-headers-11 = null;
+      nv-codec-headers-12 = null;
+
+      mpv-unwrapped = sup.mpv-unwrapped.override { nv-codec-headers-11 = null; waylandSupport = false;};
       # We're not using firewire, and this has broken historically.
-      pipewire = prev.pipewire.override { ffadoSupport = false; };
+      ffadoSupport = false;
     })
   ];
-  nixpkgs.config.packageOverrides = super: {
-    # Prometheus fixes
-    #python27 = super.python27.override {
-      #packageOverrides = python-self: python-super: {
-        #pyopenssl = python-super.pyopenssl.overridePythonAttrs (old: { doCheck = false;} );
-      #};
-    #};
-    prometheus_2 = super.prometheus_2.overrideAttrs (old: { doCheck = false; });
-    gvfs = super.gvfs.override { samba = null; };
-  };
 }

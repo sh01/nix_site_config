@@ -53,7 +53,6 @@ in rec {
   ##### Host id stuff
   networking = l.netHostInfo // {
     firewall.enable = false;
-    hostName = "yalda";
     useNetworkd = true;
   };
   
