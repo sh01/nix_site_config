@@ -1,6 +1,8 @@
 {pkgs, ...}:
 let
   inherit (pkgs.lib) intersperse concatStrings;
+  portsWarframe = "4970,4975,4980,4985,4990,4995";
+  portsAIWar = "32320";
 in rec {
   conf_simple = ports: let
     inPortStr = concatStrings (intersperse "," (map toString ports));
@@ -63,9 +65,8 @@ table ip nat {
 	}
 
   chain dnats {
-	  udp dport 32320 dnat 10.231.1.4 # aiwar
-		tcp dport {20000-20020} dnat 10.231.1.4
-		udp dport {20000-20020} dnat 10.231.1.4
+		tcp dport {20000-20020, ${portsAIWar}} dnat 10.231.1.4
+		udp dport {20000-20020, ${portsWarframe}} dnat 10.231.1.4
   }
 
 	chain prerouting {
