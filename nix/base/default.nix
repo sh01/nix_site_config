@@ -144,6 +144,18 @@ in rec {
     };
     cron.enable = true;
 
+    earlyoom = {
+      enable = true;
+      freeMemThreshold = 5;
+      freeMemKillThreshold = 4;
+      extraArgs = [
+        "-p"
+        "--ignore-root-user"
+        "--prefer" "((^|/)(gcc|clang|make|java|chromium))|(build)"
+        "--avoid" "(^|/)(sshd|systemd|zsh|tilda)"
+      ];
+    };
+
     openssh = {
       enable = true;
       settings.PasswordAuthentication = false;
