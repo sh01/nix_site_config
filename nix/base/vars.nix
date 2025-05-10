@@ -178,6 +178,7 @@ JOYSTICK_IFORCE_232 = option no;
 BLK_WBT_SQ = option yes;
 CFQ_GROUP_IOSCHED = option yes;
 CIFS_ACL = option yes;
+NVIDIA_SHIELD_FF = mkForce (option no);
 #DEBUG_STACKOVERFLOW = option yes;
 #IOSCHED_CFQ = option yes;
 LDM_PARTITION = option yes;

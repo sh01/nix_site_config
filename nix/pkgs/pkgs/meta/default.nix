@@ -90,7 +90,6 @@ in with pkgs; rec {
     lm_sensors
     
     mdadm
-    gnufdisk
     gptfdisk
     dosfstools
     btrfs-progs
@@ -291,14 +290,15 @@ in with pkgs; rec {
     #cataclysmDDA.git.curses
     #cataclysm-dda-git
     crawl
-    freeorion
+    # Borked 2025-05-10 24.11+1
+    #freeorion
     wesnoth
     widelands
     # Borked in 21.11
     #warzone2100
   ];
   
-  gui = P "gui" [fonts xorg xlibs guiMisc tilda konsole (pkgs.callPackage ../kde_conf {}) (pkgs.callPackage ../scripts {})];
+  gui = P "gui" [fonts xorg xlibs guiMisc tilda (pkgs.callPackage ../kde_conf {}) (pkgs.callPackage ../scripts {})];
 
   sys_terminal_wired = P "sys_terminal_wired" [
     cliStd
