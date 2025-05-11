@@ -151,7 +151,7 @@ in rec {
       extraArgs = [
         "-p"
         "--ignore-root-user"
-        "--prefer" "((^|/)(gcc|clang|make|java|chromium))|(build)"
+        "--prefer" "((^|/)(gcc|cc1plus|clang|ld|make|java|chromium|zip|wine|Warframe))|(build|exe$|windows)"
         "--avoid" "(^|/)(sshd|systemd|zsh|tilda)"
       ];
     };
