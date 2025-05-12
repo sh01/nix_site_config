@@ -286,9 +286,8 @@ in with pkgs; rec {
   ];
 
   games = P "games" [
-    # Borked 2025-03-05
     #cataclysmDDA.git.curses
-    #cataclysm-dda-git
+    cataclysmDDA.stable.curses
     crawl
     # Borked 2025-05-10 24.11+1
     #freeorion
