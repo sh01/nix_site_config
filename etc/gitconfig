@@ -3,6 +3,12 @@
 
 [color]
 	ui = auto
+[column]
+	ui = auto
+
+[alias]
+	s = status -sb -unormal
+	amend = commit --amend
 
 [push]
 	default = simple
@@ -12,6 +18,13 @@
 
 [diff]
 	diff-algorithm = histogram
+	mnemonicPrefix = true
+
+[gpg]
+	format = ssh
+[merge]
+	conflictStyle = zdiff3
+	colorMoved = dimmed-zebra
 
 [safe]
 	directory = /var/cache/root/git/nixpkgs/.git
