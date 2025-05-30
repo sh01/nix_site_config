@@ -65,6 +65,7 @@ in rec {
     wineWowPackages.fonts
     wineWowPackages.stableFull
     samba # ntlm_auth used by wine
+    gamescope
     dxvk_2
     vkd3d-proton
 
