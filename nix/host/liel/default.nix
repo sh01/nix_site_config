@@ -79,7 +79,7 @@ in {
         };
         path = with pkgs; [coreutils eject lvm2 kmod cryptsetup utillinux];
         script = ''
-PART=/dev/disk/by-partlabel/liel_s0_vb
+PART=/dev/disk/by-partlabel/liel_s1
 LVOL=s0_v
 
 echo "Checking dm-mapper dev..."
@@ -94,7 +94,7 @@ fi
 
 echo "Checking cryptpart mount..."
 MP=/mnt/s0
-mountpoint "$MP" || mount /dev/mapper/s0_vg-s0 "$MP"
+mountpoint "$MP" || mount "/dev/mapper/$LVOL" "$MP"
 
 #echo "Checking bind mount..."
 #MBP=/var/lib/containers/vpn-in/var/lib/transmission/d
