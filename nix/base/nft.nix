@@ -71,7 +71,7 @@ table ip nat {
 
 	chain prerouting {
 		type nat hook prerouting priority 0; policy accept;
-		iifname "eth_lan" ct state new goto dnats;
+		iifname {"eth_lan","c_wg0"} ct state new goto dnats;
 	}
 }
 
