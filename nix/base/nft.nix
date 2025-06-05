@@ -43,6 +43,7 @@ table inet filter0 {
 		ip6 nexthdr ipv6-icmp icmpv6 type { nd-neighbor-solicit, packet-too-big, nd-neighbor-advert, destination-unreachable, nd-router-advert, time-exceeded, echo-request} counter accept
 		tcp dport {${inPortStr}} counter accept
 		tcp dport {22,7777} counter accept
+		udp dport {51820} counter accept
 		counter goto notnew
 	}
 
