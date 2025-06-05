@@ -130,10 +130,17 @@ in rec {
         scrape_interval = "256s";
         static_configs = (node_configs 9101);
         metric_relabel_configs = [{
-          source_labels = ["__name__"];
-          regex = "smartctl_device(|_available_spare|_block_size|_bytes_read|_bytes_written|_capacity_blocks|_critical_warning|_media_errors|_power_cycle_count|_power_on_seconds|_smart_status|_temperature|_version)$";
-          action = "keep";
-       }];
+            action = "keep";
+            source_labels = ["__name__"];
+            regex = "smartctl_device.*";
+        } {
+            action = "keep";
+            source_labels = ["attribute_value_type"];
+            regex = "(|raw)";
+        } { action = "labeldrop";
+            regex = "attribute_flags_.*";
+          }
+        ];
       }
     ];
   };
