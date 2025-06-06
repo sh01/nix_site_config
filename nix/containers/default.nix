@@ -1,6 +1,9 @@
 {pkgs, lib, emounts?{}, extraSrv?{}, l, ...}:
 let
+  inherit (builtins) replaceStrings foldl';
   inherit (lib.trivial) toHexString;
+  inherit (lib) mkForce;
+  inherit (lib.attrsets) recursiveUpdate;
   bbMounts = {
     "/tmp/.X11-unix" = {
       isReadOnly = true;
@@ -106,41 +109,52 @@ in rec {
     "ve-prsw-net".useDHCP = false;
     "ve-browsers".useDHCP = false;
   };
-  
-  c = rks: uks: {
-    browsers = {
-      config = (l.call ./browsers.nix) {inherit rks uks; sysPkgs = sysPkgsBase; srvs = extraSrv;};
+
+  mkCont = idx: name: f: args: ovr: net: let
+    sname = replaceStrings ["-"] ["_"] name;
+    dS = "dev ve-'${name}'";
+    netd = if net then (netD idx) else {};
+  in {
+    containers."${name}" = {
+      config = l.call f (args // {inherit idx;});
       autoStart = true;
       timeoutStartSec = "256y";
+    } // netd // ovr;
+    systemd.services."container@${name}".postStart = mkForce ''
+      set +e
+      ip -4 addr add "${chAddr 1}" ${dS}
+      ip -6 addr add "${chAddr6 1}" ${dS}
+      ip -4 route add "${chAddr idx}" ${dS}
+      ip -6 route add "${chAddr6 idx}" ${dS}
+      '';
+    boot.kernel.sysctl."net.ipv6.conf.all.forwarding" = mkForce true;
+  };
+  
+  c = rks: uks: {
+    browsers = mkCont 2 "browsers" ./browsers.nix {inherit rks uks; sysPkgs = sysPkgsBase; srvs = extraSrv;} ({
       bindMounts = {
         "/home/browsers" = {
           hostPath = "/home/browsers";
           isReadOnly = false;
         };
       } // bbMounts;
-    } // (netD 2);
-    prsw = {
-      config = (l.call ./prsw.nix) {inherit rks uks; sysPkgs = sysPkgsPrsw; srvs = extraSrv;};
-      autoStart = true;
-      timeoutStartSec = "256y";
+    }) true;
+    prsw = mkCont 3 "prsw" ./prsw.nix {inherit rks uks; sysPkgs = sysPkgsPrsw; srvs = extraSrv;} ({
       bindMounts = {
         "/home/prsw" = {
           hostPath = "/home/prsw";
           isReadOnly = false;
         };
       } // bbMounts // devMounts;
-    } // devAllow // (netD 3);
-    "prsw-net" = {
-      config = (l.call ./prsw.nix) {inherit rks uks; sysPkgs = sysPkgsPrsw; srvs = extraSrv;};
-      autoStart = true;
-      timeoutStartSec = "256y";
+    } // devAllow) true;
+    prsw_net = mkCont 4 "prsw-net" ./prsw.nix {inherit rks uks; sysPkgs = sysPkgsPrsw; srvs = extraSrv;} ({
       bindMounts = {
         "/home/prsw_net" = {
           hostPath = "/home/prsw_net";
           isReadOnly = false;
         };
       } // bbMounts // devMounts;
-    } // devAllow // (netD 4);
+    } // devAllow) true;
   };
   
   c_vpn = rec {
@@ -187,11 +201,9 @@ in rec {
     };
   };
 
-  termC = ssh_pub: with (c [ssh_pub.root] ssh_pub.cont_users); {
-    browsers = browsers;
-    prsw = prsw;
-    "prsw-net" = prsw-net;
-  };
+  termC = ssh_pub: with (c [ssh_pub.root] ssh_pub.cont_users); let
+  in
+    foldl' recursiveUpdate {} [prsw prsw_net browsers];
 
   # TODO-maybe: Add some more functional way to derive this config.
   sshConfig = ''

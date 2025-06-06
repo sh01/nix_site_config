@@ -1,8 +1,9 @@
-{ pkgs, sysPkgs, rks, uks, srvs, l, ... }:
+{ lib, pkgs, sysPkgs, rks, uks, srvs, l, idx, ... }:
 let
   vars = (pkgs.callPackage ../base/vars.nix {});
   slib = (pkgs.callPackage ../lib {});
   ssh_pub = (import ../base/ssh_pub.nix);
+  inherit (lib.trivial) toHexString;
 in {
   imports = with l.conf; [
     default
@@ -36,7 +37,24 @@ in {
   
   networking = {
     firewall.enable = false;
+    useNetworkd = true;
     extraHosts = "127.0.0.1 sessionserver.mojang.com authserver.mojang.com api.mojang.com api.minecraftservices.com pc.realms.minecraft.net\n";
+  };
+  systemd.network.networks = {
+    "localhost" = {
+      matchConfig = { Name = "eth0"; };
+      networkConfig = {
+        ConfigureWithoutCarrier = true;
+      };
+      enable = true;
+      address = ["10.231.1.${toString idx}/24" "fd00:ffff::${toHexString idx}/64"];
+      routes = [{
+        Gateway = "10.231.1.1";
+      } {
+        Destination = "fd9d:1852:3555::/48";
+        Gateway = "fd00:ffff::1";
+      }];
+    };
   };
   
   fonts = {

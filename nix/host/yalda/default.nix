@@ -37,6 +37,7 @@ in rec {
     ../../base/hw/intel
     (l.call ../../base/term/desktop.nix)
     (l.call ../../base/term/gaming_box.nix)
+    ((l.call ../../containers {}).termC ssh_pub)
     ../../base/term/game_pads.nix
     ../../fix
   ]) ++ [l.srv.wireguard];
@@ -47,8 +48,6 @@ in rec {
   
   boot.loader.grub.enable = false;
   boot.kernelPackages = pkgs.linuxPackagesFor (l.call ../../base/default_kernel.nix {structuredExtraConfig = (import ./kernel_conf.nix {inherit lib;});});
-  
-  containers = (cont.termC ssh_pub);
     
   ##### Host id stuff
   networking = l.netHostInfo // {
