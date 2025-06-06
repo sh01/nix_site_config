@@ -35,16 +35,16 @@
   nss nspr
   # File parsing
   bzip2.out zziplib xz expat lz4
-  libjpeg.out libjpeg_original.out libtiff.out libwebp libmodplug
+  libjpeg.out libjpeg_original.out libtiff.out libwebp libmodplug libyaml
   # DBs
   sqlite.out
   # Printers ... why?
   cups.lib
   # Crypto
   # (openssl_1_0_2.overrideAttrs ignoreVulns).out
-  libgcrypt nettle openssl.out libkrb5 openldap gnutls.out
+  libgcrypt nettle openssl.out libkrb5 openldap gnutls.out libxcrypt-legacy
   # misc
-  util-linux.out util-linux.lib libgpg-error
+  util-linux.out util-linux.lib libgpg-error libffi
   # Goldberg steam emu
   # protobuf3_9
   protobuf
