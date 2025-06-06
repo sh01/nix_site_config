@@ -4,7 +4,6 @@
 let
   inherit (pkgs) callPackage;
   inherit (lib) mkForce;
-  cont = l.call ../../containers {};
   ssh_pub = (import ../../base/ssh_pub.nix).jibril;
 in rec {
   imports = with l.conf; [
