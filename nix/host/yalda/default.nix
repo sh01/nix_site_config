@@ -37,7 +37,7 @@ in rec {
     ../../base/hw/intel
     (l.call ../../base/term/desktop.nix)
     (l.call ../../base/term/gaming_box.nix)
-    ((l.call ../../containers {}).termC ssh_pub)
+    (cont.termC ssh_pub)
     ../../base/term/game_pads.nix
     ../../fix
   ]) ++ [l.srv.wireguard];

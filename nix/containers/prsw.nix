@@ -12,7 +12,7 @@ in {
     (l.call ./containers_common.nix)
     ../pkgs/pkgs/dep/ggame/config_ld.nix
   ];
-
+  
   # This doesn't work as of nix 24.05.
   #services.envfs.enable = true;
   systemd.services = srvs;
