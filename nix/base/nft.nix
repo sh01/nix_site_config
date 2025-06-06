@@ -76,6 +76,23 @@ table ip nat {
 	}
 }
 
+table ip6 nat {
+	chain postrouting {
+		type nat hook postrouting priority 0; policy accept;
+		oifname "eth_lan" masquerade
+		oifname "eth_wifi" masquerade
+    oifname "c_wg0" masquerade
+	}
+  chain dnats {
+		tcp dport {20000-20020, ${portsAIWar}} dnat fd00:ffff::4
+		udp dport {20000-20020} dnat fd00:ffff::4
+  }
+	chain prerouting {
+		type nat hook prerouting priority 0; policy accept;
+		iifname {"eth_lan","c_wg0"} ct state new goto dnats;
+	}
+}
+
 '');
 
   conf_terminal = (conf_simple []);

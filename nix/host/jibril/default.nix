@@ -16,6 +16,7 @@ in rec {
     (l.call ../../base/term/desktop.nix)
     (l.call ../../base/std_efi_boot.nix {structuredExtraConfig=(l.call ./kernel_conf.nix {});})
     (l.call ../../base/term/gaming_box.nix)
+    ((l.call ../../containers {}).termC ssh_pub)
     ../../base/term/game_pads.nix
   ] ++ [l.srv.wireguard];
   
@@ -26,8 +27,6 @@ in rec {
     device = "/dev/mapper/jibril_vg0-root";
     preLVM = mkForce false;
   };
-  
-  containers = (cont.termC ssh_pub);
   
   ### Networking
   networking = l.netHostInfo // {
