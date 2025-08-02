@@ -23,6 +23,12 @@ in {
     enable = true;
     enable32Bit = true;
   };
+  environment.extraInit =
+  let
+    p=pkgs."gtk3-x11";
+  in ''
+    export XDG_DATA_DIRS=$XDG_DATA_DIRS''${XDG_DATA_DIRS:+:}${p}/share/gsettings-schemas/${p.name}
+'';
   
   ### User / Group config
   users = let
