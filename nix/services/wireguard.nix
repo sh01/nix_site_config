@@ -39,6 +39,9 @@ in {
   users = l.lib.mkUserGroups (with l.vars.userSpecs {}; [wireguard]);
 
   systemd.services = {
+    "nftables.service" = {
+      after = ["sys-devices-virtual-net-c_wg0.device"];
+    };
     "${sn0}" = {
       after = ["network.target"];
       serviceConfig = let
