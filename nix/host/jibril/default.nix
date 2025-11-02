@@ -56,6 +56,7 @@ in rec {
   };
 
   ### Services
+  services.dnsmasq.settings.server = mkForce ["10.17.2.1"];
   services.openssh.moduliFile = ./sshd_moduli;
 
   ### User / Group config

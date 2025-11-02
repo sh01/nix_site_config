@@ -22,6 +22,10 @@
 
 [gpg]
 	format = ssh
+
+[log]
+	date = "iso-local"
+
 [merge]
 	conflictStyle = zdiff3
 	colorMoved = dimmed-zebra

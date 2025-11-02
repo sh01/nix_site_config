@@ -54,6 +54,15 @@ in {
     };
   };
   environment.etc."resolv.conf" = l.dns.resolvConf;
+  environment.etc."mpv/mpv.conf".text = ''
+    hwdec=no
+    vo=gpu
+    audio-device=alsa/hdmi
+    
+    audio-display=no
+    osd-duration=400
+    fullscreen=yes
+'';
   #services.udev.extraRules = (builtins.readFile ./udev.rules);
 
   ### System profile packages

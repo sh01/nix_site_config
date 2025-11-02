@@ -80,6 +80,7 @@ Option "OffTime" "1800"
       enable = true;
       support32Bit = true;
     };
+    bluetooth.enable = false;
   };
   
   boot = {
