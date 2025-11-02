@@ -48,6 +48,7 @@ in with pkgs; rec {
     binutils #strings
     pv
     fd
+    ripgrep
     # nix tools
     nvd
     nix-output-monitor
