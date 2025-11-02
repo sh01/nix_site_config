@@ -110,8 +110,8 @@ test -e /dev/mapper/a7-main
   environment.etc."resolv.conf" = l.dns.resolvConf;
 
   fileSystems = let
-    baseOpts = ["noatime" "nodiratime" "space_cache=v2"];
-    btrfsOpts = baseOpts ++ ["autodefrag"];
+    baseOpts = ["noatime" "nodiratime"];
+    btrfsOpts = baseOpts ++ ["autodefrag" "space_cache=v2"];
     btrfsOptsNA = btrfsOpts ++  ["noauto"];
   in {
     "/" = { device = "/dev/mapper/root"; options=btrfsOpts; };
