@@ -1,7 +1,7 @@
 { config, pkgs, lib, l, ... }:
 with lib;
 let
-  slib = (pkgs.callPackage ../../lib {});
+  slib = (l.call ../../lib {});
   influx_addr = "127.0.0.5:";
   # prometheus config things
   writePrettyJSON = name: x:

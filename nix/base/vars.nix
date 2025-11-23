@@ -1,5 +1,5 @@
-{ lib, ...}:
-with (import <nixpkgs/lib/kernel.nix> {lib = null;});
+{ lib, l, ...}:
+with l.i_nixpkgs "lib/kernel.nix" {lib = null;};
 let
   inherit (lib) mkForce;
   ssh_pub = import ./ssh_pub.nix;

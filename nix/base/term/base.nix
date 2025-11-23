@@ -1,7 +1,7 @@
 {pkgs, l, ...}:
 let
-  slib = (pkgs.callPackage ../../lib {});
-  vars = (pkgs.callPackage ../../base/vars.nix {});
+  slib = (l.call ../../lib {});
+  vars = (l.call ../../base/vars.nix {});
 in {
   imports = [
     ../../services/prom_exp_node.nix

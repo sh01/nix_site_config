@@ -2,7 +2,6 @@
 { config, pkgs, lib, l, ... }:
 
 let
-  inherit (pkgs) callPackage;
   inherit (lib.strings) concatStringsSep;
   cont = l.call ../../containers {
     emounts = {
@@ -32,8 +31,8 @@ in rec {
   imports = (with l.conf; [
     default
     site
-    ./hardware-configuration.nix
-    ../../base/term/boot.nix
+    (l.call ./hardware-configuration.nix)
+    (l.call ../../base/term/boot.nix)
     ../../base/hw/intel
     (l.call ../../base/term/desktop.nix)
     (l.call ../../base/term/gaming_box.nix)
@@ -47,7 +46,7 @@ in rec {
   nix.settings.max-jobs = 2;
   
   boot.loader.grub.enable = false;
-  boot.kernelPackages = pkgs.linuxPackagesFor (l.call ../../base/default_kernel.nix {structuredExtraConfig = (import ./kernel_conf.nix {inherit lib;});});
+  boot.kernelPackages = pkgs.linuxPackagesFor (l.call ../../base/default_kernel.nix {structuredExtraConfig = (import ./kernel_conf.nix {inherit l lib;});});
     
   ##### Host id stuff
   networking = l.netHostInfo // {

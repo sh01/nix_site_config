@@ -232,7 +232,7 @@ in with pkgs; rec {
     #anki
   ];
 
-  gamingBox = with (import ../.. {}); P "gamingBox" [
+  gamingBox = with (import ../.. {inherit pkgs;}); P "gamingBox" [
     nixBld
     # Desktop things
     gui

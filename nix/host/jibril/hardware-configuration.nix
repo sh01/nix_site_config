@@ -1,8 +1,7 @@
-{ config, lib, pkgs, ... }:
+{ l, ... }:
 
 {
-  imports = [<nixpkgs/nixos/modules/installer/scan/not-detected.nix>];
-
+  imports = [(l.i_nixpkgs "nixos/modules/installer/scan/not-detected.nix")];
   swapDevices = [];
   hardware.pulseaudio.extraConfig = ''
 load-module module-alsa-card        device_id="1" namereg_fail=false tsched=yes fixed_latency_range=no ignore_dB=no deferred_volume=yes use_ucm=yes avoid_resampling=no

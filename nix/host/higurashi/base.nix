@@ -45,7 +45,7 @@ in {
   ### Disable GRUB
   boot = {
     loader.grub.enable = false;  # We're using start_nix.
-    kernelPackages = pkgs.linuxPackagesFor (pkgs.callPackage ../../base/default_kernel.nix { structuredExtraConfig = (import ./kernel_conf.nix);});
+    kernelPackages = pkgs.linuxPackagesFor (pkgs.callPackage ../../base/default_kernel.nix { structuredExtraConfig = (import ./kernel_conf.nix {inherit l lib;});});
     blacklistedKernelModules = ["firewire_ohci" "firewire_core" "firewire_sbp2"];
   };
 

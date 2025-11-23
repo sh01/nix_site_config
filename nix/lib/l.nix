@@ -30,6 +30,8 @@ let
   # Will be passed as argument "l" to host configs and anything below called via l.call.
   l = rec {
     inherit call hostname;
+    i_nixpkgs = (import ./base_imports.nix).nixpkgs;
+    
     lib = call ../lib {};
     vars = call ../base/vars.nix {};
     dns = call _dns site.dns_params;

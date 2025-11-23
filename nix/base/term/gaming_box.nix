@@ -2,7 +2,7 @@
 let
   inherit (pkgs) callPackage;
   cont = l.call ../../containers {};
-  nft = callPackage ../../base/nft.nix {};
+  nft = l.call ../../base/nft.nix {};
 in {
   imports = [
     ../sys_pulseaudio.nix

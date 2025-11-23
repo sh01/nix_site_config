@@ -10,8 +10,8 @@ let
   nft = callPackage ../../base/nft.nix {};
 in {
   imports = with l.conf; [
-    <nixpkgs/nixos/modules/virtualisation/digital-ocean-config.nix>
-    ../../base/img/digitalocean.nix
+    (l.i_nixpkgs "nixos/modules/virtualisation/digital-ocean-config.nix")
+    (l.call ../../base/img/digitalocean.nix)
     default
     ../../base/nox.nix
   ] ++ (with l.srv; [

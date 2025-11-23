@@ -10,7 +10,7 @@ let
       (import ../lib/l.nix {inherit hostname hostc;} args).call hostc {};
   
   h = hostname:
-    (import <nixpkgs/nixos> {
+    ((import ../lib/base_imports.nix).nixpkgs "nixos" {
       configuration = sysConf hostname;
     });
 

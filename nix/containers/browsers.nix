@@ -1,7 +1,7 @@
 { pkgs, sysPkgs, rks, uks, srvs, l, ...}:
 let
-  vars = (pkgs.callPackage ../base/vars.nix {});
-  slib = (pkgs.callPackage ../lib {});
+  vars = l.vars;
+  slib = (l.call ../lib {});
 in {
   imports = with l.conf; [
     default

@@ -4,18 +4,18 @@
 let
   inherit (lib) mkForce;
   inherit (pkgs) callPackage;
-  slib = callPackage ../../lib {};
-  vars = callPackage ../../base/vars.nix {};
-  nft = pkgs.callPackage ../../base/nft.nix {};
+  slib = l.call ../../lib {};
+  vars = l.call ../../base/vars.nix {};
+  nft = l.call ../../base/nft.nix {};
 in {
   imports = with l.conf; [
     default
     site
-    ./hardware-configuration.nix
+    (l.call ./hardware-configuration.nix)
     ../../fix/19_9.nix
     l.ntpClient
     ../../services/prom_exp_node.nix
-    (import ../../base/std_efi_boot.nix {inherit pkgs; structuredExtraConfig = (import ./kernel_conf.nix {inherit lib;});})
+    (import ../../base/std_efi_boot.nix {inherit pkgs; structuredExtraConfig = (import ./kernel_conf.nix {inherit lib l;});})
   ];
 
   ### Boot config

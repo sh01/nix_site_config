@@ -7,7 +7,7 @@ let
   self = rec {
     inherit callPackage;
     pkgs = pkgs_;
-    arch32 = (import ./default.nix { system = "i686-linux";});
+    arch32 = (import ./default.nix { system = "i686-linux"; inherit pkgs;});
 
     start_nix = callPackage ./pkgs/start_nix {};
 

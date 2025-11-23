@@ -2,7 +2,6 @@
 { config, pkgs, lib, l, ... }:
 
 let
-  inherit (pkgs) callPackage;
   inherit (lib) mkForce;
   ssh_pub = (import ../../base/ssh_pub.nix).jibril;
 in rec {
@@ -10,7 +9,7 @@ in rec {
     default
     site
     ../../fix
-    ./hardware-configuration.nix
+    (l.call ./hardware-configuration.nix)
     ../../base/hw/intel
     (l.call ../../base/term/desktop.nix)
     (l.call ../../base/std_efi_boot.nix {structuredExtraConfig=(l.call ./kernel_conf.nix {});})

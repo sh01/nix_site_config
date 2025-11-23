@@ -11,7 +11,7 @@ in {
   imports = (with l.conf; [
     default
     site
-    ./hardware-configuration.nix
+    (l.call ./hardware-configuration.nix)
     (l.call ./monitoring.nix)
     ../../base/nox.nix
     ../../base/hw/intel
@@ -22,7 +22,7 @@ in {
 
   ### Boot config
   boot = {
-    kernelPackages = pkgs.linuxPackagesFor (pkgs.callPackage ../../base/default_kernel.nix {structuredExtraConfig = (import ./kernel_conf.nix {inherit lib;});});
+    kernelPackages = pkgs.linuxPackagesFor (l.call ../../base/default_kernel.nix {structuredExtraConfig = (import ./kernel_conf.nix {inherit l lib;});});
     #kernelPackages = pkgs.linuxPackagesFor (pkgs.linux_latest.override { structuredExtraConfig = (import ./kernel_conf.nix);});
     blacklistedKernelModules = ["snd" "rfkill" "fjes" "8250_fintek" "eeepc_wmi" "autofs4" "psmouse" "uas"] ++ ["firewire_ohci" "firewire_core" "firewire_sbp2"];
     kernelParams = [

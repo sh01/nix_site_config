@@ -1,7 +1,7 @@
 { lib, pkgs, sysPkgs, rks, uks, srvs, l, idx, ... }:
 let
-  vars = (pkgs.callPackage ../base/vars.nix {});
-  slib = (pkgs.callPackage ../lib {});
+  vars = l.vars;
+  slib = (l.call ../lib {});
   ssh_pub = (import ../base/ssh_pub.nix);
   inherit (lib.trivial) toHexString;
 in {
@@ -10,7 +10,7 @@ in {
     site
     ../base/alsa2pulse.nix
     (l.call ./containers_common.nix)
-    ../pkgs/pkgs/dep/ggame/config_ld.nix
+    (l.call ../pkgs/pkgs/dep/ggame/config_ld.nix)
   ];
   
   # This doesn't work as of nix 24.05.
@@ -68,5 +68,5 @@ in {
     fontDir.enable = true;
   };
   
-  environment.systemPackages = with (import ../pkgs {}); sysPkgs ++ [SH_dep_gbase];
+  environment.systemPackages = with (l.call ../pkgs {}); sysPkgs ++ [SH_dep_gbase];
 }

@@ -2,13 +2,12 @@
 { config, pkgs, lib, l, ... }:
 
 let
-  inherit (pkgs) callPackage;
   inherit (lib) mkForce;
 in {
   imports = with l.conf; [
     default
     site
-    ./hardware-configuration.nix
+    (l.call ./hardware-configuration.nix {})
     ../../base/nox.nix
     ../../fix/19_9.nix
     ../../base/hw/intel

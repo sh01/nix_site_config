@@ -1,5 +1,5 @@
-{config, lib, pkgs, ...}: {
-  system.build.digitalOceanImage = import <nixpkgs/nixos/lib/make-disk-image.nix> {
+{config, l, lib, pkgs, ...}: {
+  system.build.digitalOceanImage = l.i_nixpkgs "nixos/lib/make-disk-image.nix" {
     inherit lib pkgs config;
     name = "digital-ocean-image";
     format = "qcow2";

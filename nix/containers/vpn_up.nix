@@ -1,8 +1,8 @@
 { pkgs, sysPkgs, lib, upAddr, cAddr, l, ... }:
 let
   inherit (lib) mkForce;
-  vars = pkgs.callPackage ../base/vars.nix {};
-  slib = (pkgs.callPackage ../lib {});
+  vars = l.vars;
+  slib = (l.call ../lib {});
   rtable = "up_vpn";
   ifname = "tun_up";
   cdir = "/etc/openvpn/up";
@@ -136,5 +136,5 @@ config ${cdir}/config
 '';
   };
 
-  environment.systemPackages = with (import ../pkgs {}); sysPkgs;
+  environment.systemPackages = with (l.call ../pkgs {}); sysPkgs;
 }

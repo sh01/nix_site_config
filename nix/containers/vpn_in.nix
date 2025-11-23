@@ -1,8 +1,8 @@
 { pkgs, sysPkgs, lib, upAddr, vAddr, l, ... }:
 let
   inherit (lib) mkForce;
-  vars = pkgs.callPackage ../base/vars.nix {};
-  slib = (pkgs.callPackage ../lib {});
+  vars = l.vars;
+  slib = (l.call ../lib {});
 in {
   imports = with l.conf; [
     default
@@ -43,5 +43,5 @@ in {
     openssh.enable = lib.mkForce false;
   };
 
-  environment.systemPackages = with (import ../pkgs {}); sysPkgs;
+  environment.systemPackages = with (l.call ../pkgs {}); sysPkgs;
 }

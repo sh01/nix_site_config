@@ -1,6 +1,4 @@
-let
-  pkgs = import <nixpkgs> {};
-in {
+{l, pkgs, ...}: {
   install = pkgs.substituteAll {
     src = ./builder.py;
     isExecutable = true;
