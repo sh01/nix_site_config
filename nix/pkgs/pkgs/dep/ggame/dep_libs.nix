@@ -15,6 +15,7 @@
   # SDL2
   SDL2 SDL2_mixer SDL2_image SDL2_gfx SDL2_net SDL2_ttf
   # Graphics stuff.
+  libgbm
   libX11 libXcomposite libXcursor libXinerama libXrandr libXdamage libXfixes libXau libXdmcp libXi libXScrnSaver libXtst libGL libGLU libXxf86vm libXi libXext libXaw libXmu atk libXft libXt libXrender gdk-pixbuf cairo fontconfig.lib freeglut libSM libICE libdrm
   libxkbcommon libxcb libxshmfence
   libXpm.out
