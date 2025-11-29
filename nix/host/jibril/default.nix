@@ -46,7 +46,7 @@ in rec {
 
   fileSystems = {
     "/" = {
-      label = "root";
+      label = mkForce null;
       device = "/dev/mapper/root";
       fsType = "btrfs";
       options = ["noatime" "nodiratime" "space_cache" "autodefrag"];
