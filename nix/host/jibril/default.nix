@@ -2,8 +2,8 @@
 { config, pkgs, lib, l, ... }:
 
 let
-  inherit (lib) mkForce;
-  ssh_pub = (import ../../base/ssh_pub.nix).jibril;
+  inherit (lib) mkForce mkMerge;
+  ssh_pub = (import ../../base/ssh_pub.nix);
 in rec {
   imports = with l.conf; [
     default
@@ -14,7 +14,7 @@ in rec {
     (l.call ../../base/term/desktop.nix)
     (l.call ../../base/std_efi_boot.nix {structuredExtraConfig=(l.call ./kernel_conf.nix {});})
     (l.call ../../base/term/gaming_box.nix)
-    ((l.call ../../containers {}).termC ssh_pub)
+    ((l.call ../../containers {}).termC ssh_pub.jibril)
     ../../base/term/game_pads.nix
   ] ++ [l.srv.wireguard];
   
@@ -60,7 +60,10 @@ in rec {
 
   ### User / Group config
   # Define paired user/group accounts.
-  users = l.lib.mkUserGroups (with l.vars.userSpecs {}; default ++ [sophia ilzo]);
+  users = mkMerge [
+    (l.lib.mkUserGroups (with l.vars.userSpecs {}; default ++ [sophia ilzo]))
+    { users.stash.openssh.authorizedKeys.keys = [ssh_pub.zeno.alyssa];}
+  ];
 
   # The NixOS release to be compatible with for stateful data such as databases.
   system.stateVersion = "21.11";
