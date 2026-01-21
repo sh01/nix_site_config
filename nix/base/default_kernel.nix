@@ -9,10 +9,10 @@
   };
   
   cKernel = (buildLinux (rec {
-    version = "6.14.5";
+    version = "6.18.6";
     src = fetchurl {
       url = "mirror://kernel/linux/kernel/v6.x/linux-${version}.tar.xz";
-      hash = "sha256-KCB+xSu+qjUHAQrv+UT0QvfZ8isoa3nK9F7G3xsk9Ak=";
+      hash = "sha256-RySXGXsvaNTb8bwyzG3GacoiD/TA6w3Dmpz/moj5oxs=";
     };
 
     inherit buildPackages callPackage ncurses stdenv perl buildLinux hostPlatform structuredExtraConfig;
