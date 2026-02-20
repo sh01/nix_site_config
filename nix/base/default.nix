@@ -68,7 +68,7 @@ in rec {
     ns = "PAGER=cat nix-store";
     nix = "PAGER=cat nix";
     
-    jctl = "journalctl -o short-iso";
+    jctl = "journalctl -o short-iso --no-hostname";
 
     mp2mca = "mplayer2 -af resample=48000:1:2,hrtf -channels 6";
     ga = "git-annex";
