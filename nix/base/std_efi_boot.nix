@@ -1,4 +1,8 @@
 {pkgs, structuredExtraConfig, ...}: {
+  imports = [
+    ./default_firmware.nix
+  ];
+  
   boot = {
     kernelPackages = pkgs.linuxPackagesFor (pkgs.callPackage ./default_kernel.nix {inherit structuredExtraConfig;});
     blacklistedKernelModules = [

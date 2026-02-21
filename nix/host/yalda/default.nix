@@ -39,6 +39,7 @@ in rec {
     (cont.termC ssh_pub)
     ../../base/term/game_pads.nix
     ../../fix
+    ../../base/default_firmware.nix
   ]) ++ [l.srv.wireguard];
 
   # hardware: RAM constraints
