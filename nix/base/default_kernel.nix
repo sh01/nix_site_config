@@ -19,4 +19,11 @@
     kernelPatches = [];
   } // features));
   nKernel = pkgs.linuxKernel.kernels.linux_6_6.override (args // {inherit features;});
+  cFirmware = pkgs.overrideAttrs (_: prev: prev // {
+    version = "20260110";
+    src = prev.src // {
+      hash = "sha256-SOBRZttTn07o0prJ0japRELFsbGhYKlm9v5rQr1xQzE=";
+    };
+  });
+    
 in cKernel
