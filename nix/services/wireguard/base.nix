@@ -1,4 +1,4 @@
-{l, pkgs, ifn, confPath, wgPort, wgAddr, ...}:
+{l, pkgs, ifn, wgAddr, scriptUp, ...}:
 let
   inherit (builtins) toFile;
   inherit (pkgs) writeShellScript;
@@ -69,11 +69,7 @@ in {
         RemainAfterExit = "yes";
       };
       path = [pkgs.wireguard-tools];
-      script = ''
-        echo 'Synching config: ${confPath}'
-        wg syncconf "${ifn}" "${confPath}"
-        wg set "${ifn}" listen-port ${toString wgPort} private-key "/etc/wireguard/x.key"
-      '';
+      script = scriptUp;
     };
   };
 }
