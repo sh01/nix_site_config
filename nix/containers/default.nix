@@ -61,9 +61,7 @@ in rec {
     wineA = x: x.override {netapiSupport = false;};
   in [
     SH_dep_ggame
-    SH_dep_ggame_rg
     SH_dep_ggame32
-    SH_dep_ggame32_rg
     
     wineWowPackages.fonts
     wineWowPackages.stableFull

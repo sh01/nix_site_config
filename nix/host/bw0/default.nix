@@ -258,7 +258,7 @@ in {
   ];
 
   security.polkit.enable = false;
-  security.sudo.wheelNeedsPassword = false;
+  security.sudo-rs.wheelNeedsPassword = false;
 
   fileSystems = {
     "/" = {

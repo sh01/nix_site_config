@@ -28,7 +28,7 @@ in {
     man.enable = false;
     ssh.startAgent = false;
   };
-  security.sudo.enable = false;
+  security.sudo-rs.enable = false;
   fileSystems."/" = {
     device = "/dev/disk/by-label/nixos";
     #autoResize = true;
