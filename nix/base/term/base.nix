@@ -103,7 +103,9 @@ if [ -x $LS/setup_user_dirs] . $LS/setup_user_dirs
     };
   }; default ++ [openvpn prsw prsw_net sh_x sh_cbrowser stash]);
 
-  security.sudo.extraConfig = ''
+  security = {
+    sudo-rs.extraConfig = sudo.extraConfig = ''
 sh    ALL=(prsw,sh_cbrowser) NOPASSWD: ALL
 '';
+  };
 }

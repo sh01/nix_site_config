@@ -85,7 +85,7 @@ in {
   ];
 
   security.polkit.enable = true;
-  security.sudo.wheelNeedsPassword = false;
+  security.sudo-rs.wheelNeedsPassword = false;
 
   fileSystems = {
     "/".device = "/dev/mapper/nova0-main";

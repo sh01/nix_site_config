@@ -30,13 +30,18 @@ in rec {
   environment.shells = [ "/run/current-system/sw/bin/zsh" ];
   environment.systemPackages = with pkgs; [ stdenv ];
   users.defaultUserShell = "/run/current-system/sw/bin/zsh";
-
+  
   security = {
-    sudo.execWheelOnly = true;
+    sudo.enable = false;
+    sudo-rs = {
+      enable = true;
+      execWheelOnly = true;
+    };
     pam = {
       services = {
         su.requireWheel = true;
         sudo.requireWheel = true;
+        sudo-rs.requireWheel = true;
       };
       loginLimits = [
         # Default file nr ulimit is low enough to give nix trouble during large builds; raise it.
