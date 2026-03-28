@@ -45,7 +45,7 @@ let
 
     srv = {
       prom_exp_node = call ../services/prom_exp_node.nix {};
-      wireguard = call ../services/wireguard.nix {};
+      wireguard = call ../services/wireguard/wg0.nix {};
     };
     
     netHostInfo = {

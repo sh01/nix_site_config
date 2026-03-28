@@ -3,7 +3,7 @@ let
   inherit (builtins) toString;
   inherit (lib.strings) concatStrings;
   inherit (lib.attrsets) mapAttrsToList;
-  hostsTable = (import ../lib/hosts_table.nix {inherit lib;});
+  hostsTable = (import ../../lib/hosts_table.nix {inherit lib;});
   
   port = 51820;
   
