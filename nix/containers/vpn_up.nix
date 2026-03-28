@@ -42,7 +42,7 @@ in {
         ip route add throw 10.17.0.0/16 table "${rtable}"
         ip route add throw 10.231.0.0/16 table "${rtable}"
         ip route add default dev "${ifname}" table "${rtable}"
-      ''; 
+      '';
     }))
   ];
   
