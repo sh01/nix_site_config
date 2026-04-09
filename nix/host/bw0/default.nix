@@ -262,7 +262,7 @@ in {
 
   fileSystems = {
     "/" = {
-      label = "root";
+      #label = "root";
       device = "/dev/mapper/root";
       fsType = "btrfs";
       options = ["noatime" "nodiratime" "space_cache" "autodefrag" "discard=async"];
