@@ -33,6 +33,7 @@ in rec {
   gungnir.ratheka = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFLxOZIUn9seDp7mtdIefoLTO9i+cQbkoOWT0Ph2mALh";
   calvaria.alyssa = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDQvnXCj9EaHCZHjvqlcHOZMptqcOTX9R7G6Z9ZKfXrd";
   zeno.alyssa = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIInPU6RgXmNxdt8L0TFRQ3Pi+99Rx1FB6pCXShWMG7ft";
+  aoko.alyssa = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICx1npdKyGEkMfDy4dn+3ddswSHyNVtlSU2gGbXVlH6E";
 
   root_keiko = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEL4qDILq50ODZBN5lqF1YK/8bm5TEYnZnsh/fYp9x11 root@keiko.sh.s.";
 }

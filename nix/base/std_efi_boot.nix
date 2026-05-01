@@ -41,7 +41,7 @@
   };
 
   fileSystems."/" = {
-    label = "root";
+    #label = "root";
     fsType = "btrfs";
     options = ["noatime" "nodiratime" "ssd" "discard"];
   };

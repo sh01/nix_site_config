@@ -62,7 +62,7 @@ in rec {
   # Define paired user/group accounts.
   users = mkMerge [
     (l.lib.mkUserGroups (with l.vars.userSpecs {}; default ++ [sophia ilzo]))
-    { users.stash.openssh.authorizedKeys.keys = [ssh_pub.zeno.alyssa];}
+    { users.stash.openssh.authorizedKeys.keys = [ssh_pub.zeno.alyssa ssh_pub.aoko.alyssa];}
   ];
 
   # The NixOS release to be compatible with for stateful data such as databases.

@@ -23,8 +23,8 @@ in {
     sh_x = ["sh_x" 1002 [] [] {}];
     sh_cbrowser = ["browsers_sh" 1003 ["sh_x"] (keys.sh_cbrowser or []) {home="/home/browsers/sh";}];
     stash = ["stash" 1004 [] (sh_keys ++ [ssh_pub.root_keiko]) {}];
-    alyssa_calvaria = ["alyssa" 1205 ["audio" "video" "pulse-access"] [ssh_pub.calvaria.alyssa ssh_pub.zeno.alyssa] {}];
-    alyssa = ["alyssa" 1205 [] [ssh_pub.zeno.alyssa] {}];
+    alyssa_calvaria = ["alyssa" 1205 ["audio" "video" "pulse-access"] [ssh_pub.calvaria.alyssa ssh_pub.zeno.alyssa ssh_pub.aoko.alyssa] {}];
+    alyssa = ["alyssa" 1205 [] [ssh_pub.zeno.alyssa ssh_pub.aoko.alyssa] {}];
 
     ### Host-user remote sets
     sh_yalda = ["sh_yalda" 1536 [] [(ssho_gitannex + ssh_pub.yalda.sh)] {}];
@@ -140,10 +140,12 @@ UNWINDER_ORC = yes;
 UNWINDER_FRAME_POINTER = no;
 
 ACPI_PROCESSOR = yes;
-# CVE-2017-7308 mitigation
+## CVE-2017-7308
 # USER_NS = no;
-# CVE-2017-1000405 mitigation
+## CVE-2017-1000405
 # TRANSPARENT_HUGEPAGE = no;
+# CVE-2026-31431
+CRYPTO_USER_API_AEAD = mkForce no;
 RTC_HCTOSYS = yes;
 RTC_DRV_CMOS = yes;
 MEMORY_FAILURE = yes;

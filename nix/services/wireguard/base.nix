@@ -1,13 +1,10 @@
-{pkgs, lib, l, ...}:
+{l, pkgs, ifn, wgAddr, scriptUp, ...}:
 let
   inherit (builtins) toFile;
   inherit (pkgs) writeShellScript;
-  ifn = "c_wg0";
 
   s = x: "${x}.service";
   sn0 = "SH_${ifn}_wireguard-go";
-
-  conf = (l.call ./wireguard_config.nix {});
 
 in {
   environment.systemPackages = with pkgs; [ wireguard-tools wireguard-go ];
@@ -17,9 +14,7 @@ in {
   };
   # systemd.network.netdevs does not appear to support boringtun-managed wg0 interfaces at present.
   # Instead, just use it to create the tun iface and do our own stuff on top.
-  systemd.network = let
-    addr = l.hostRec.addr;
-  in {
+  systemd.network = {
     netdevs."${ifn}" = {
       netdevConfig = {
         Name = ifn;
@@ -27,17 +22,17 @@ in {
       };
     };
     
-    networks.wireguard = {
+    networks."wireguard_${ifn}" = {
       enable = true;
       matchConfig = { Name = ifn; };
-      networkConfig.Description = "local wireguard overlay network";
-    } // (if (addr == null) then {} else {
-      address = [(addr."${ifn}" + "/64")];
+      #networkConfig.Description = "local wireguard overlay network";
+    } // (if (wgAddr == null) then {} else {
+      address = [(wgAddr."${ifn}" + "/64")];
     });
   };
-
+  
   users = l.lib.mkUserGroups (with l.vars.userSpecs {}; [wireguard]);
-
+  
   systemd.services = {
     "nftables.service" = {
       after = ["sys-devices-virtual-net-c_wg0.device"];
@@ -74,11 +69,7 @@ in {
         RemainAfterExit = "yes";
       };
       path = [pkgs.wireguard-tools];
-      script = ''
-        echo 'Synching config: ${conf.file}'
-        wg syncconf "${ifn}" "${conf.file}"
-        wg set "${ifn}" listen-port ${toString conf.port} private-key "/etc/wireguard/x.key"
-      '';
+      script = scriptUp;
     };
   };
 }
