@@ -2,13 +2,12 @@
 { config, pkgs, lib, l, ... }:
 
 let
-  inherit (pkgs) callPackage;
   inherit (lib) mkForce;
 in {
   imports = with l.conf; [
     default
     site
-    ./hardware-configuration.nix
+    (l.call ./hardware-configuration.nix {})
     ../../base/nox.nix
     ../../fix/19_9.nix
     ../../base/hw/intel
@@ -111,7 +110,7 @@ test -e /dev/mapper/a7-main
 
   fileSystems = let
     baseOpts = ["noatime" "nodiratime"];
-    btrfsOpts = baseOpts ++ ["autodefrag"];
+    btrfsOpts = baseOpts ++ ["autodefrag" "space_cache=v2"];
     btrfsOptsNA = btrfsOpts ++  ["noauto"];
   in {
     "/" = { device = "/dev/mapper/root"; options=btrfsOpts; };

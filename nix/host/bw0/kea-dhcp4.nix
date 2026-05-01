@@ -17,7 +17,7 @@ in {
     };
     "interfaces-config" = {
       "dhcp-socket-type" = "raw";
-      "interfaces" = [ "eth_l_wired/10.17.1.1" "eth_l_wifi" "eth_l_wifi_g" ];
+      "interfaces" = [ "br_l_wired/10.17.1.1" "br_l_wifi" "br_l_wifi_g" ];
     };
     "lease-database" = {
       type = "memfile";
@@ -29,27 +29,29 @@ in {
     "shared-networks" = [
       {
         name = "lan0";
-        interface = "eth_l_wired";
+        interface = "br_l_wired";
 
         subnet4 = [
           {
             id = 1;
             subnet = "10.17.1.0/24";
-            interface = "eth_l_wired";
+            interface = "br_l_wired";
             pools = [{"pool" = "10.17.1.128-10.17.1.254";}];
             "option-data" = (optDef "1") ++ optSearch;
             reservations = [
               (R "3c:ec:ef:42:b4:05" "10.17.1.4"  "sh_uiharu")
               (R "48:2a:e3:92:f8:81" "10.17.1.32" "sh_allison")
               (R "88:ae:dd:0d:0a:17" "10.17.1.67" "ilzo_aeonium")
+              (R "04:42:1a:f1:87:3f" "10.17.1.70" "x_jibril")
               
               (R "3c:2a:f4:db:57:a5" "10.17.1.64" "misc_print0")
               (R "dc:a6:32:5c:44:b1" "10.17.1.66" "misc_3dprint0")
+              (R "02:60:64:e3:b6:64" "10.17.1.68" "misc_3dprint1")
             ];
           } {
             id = 2;
             subnet = "10.17.8.0/24";
-            interface = "eth_l_wired";
+            interface = "br_l_wired";
             pools = [{pool = "10.17.8.0-10.17.8.254";}];
             reservations = [
               (Re "01" "1")
@@ -69,12 +71,13 @@ in {
       {
         id = 3;
         subnet = "10.17.2.0/24";
-        interface = "eth_l_wifi";
+        interface = "br_l_wifi";
         pools = [{pool = "10.17.2.16-10.17.2.254";}];
         "option-data" = (optDef "2") ++ optSearch;
         reservations = [
           (R "68:54:5a:96:24:d1" "10.17.2.65" "ilzo_euphorbia")
           (R "ec:63:d7:aa:74:c2" "10.17.2.66" "sl_wingsofthought")
+          (R "04:42:1a:f1:87:3f" "10.17.2.70" "x_jibril")
           
           (R "28:3a:4d:50:1a:67" "10.17.2.13" "misc_print1")
           (R "8c:0e:60:03:0f:00" "10.17.2.3"  "ap_1")
@@ -86,7 +89,7 @@ in {
       } {
         id = 4;
         subnet = "10.17.3.0/24";
-        interface = "eth_l_wifi_g";
+        interface = "br_l_wifi_g";
         pools = [{pool = "10.17.3.16-10.17.3.254";}];
         "option-data" = (optDef "3");
 	    }

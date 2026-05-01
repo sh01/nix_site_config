@@ -11,7 +11,7 @@ in {
   imports = (with l.conf; [
     default
     site
-    ./hardware-configuration.nix
+    (l.call ./hardware-configuration.nix)
     (l.call ./monitoring.nix)
     ../../base/nox.nix
     ../../base/hw/intel
@@ -22,7 +22,7 @@ in {
 
   ### Boot config
   boot = {
-    kernelPackages = pkgs.linuxPackagesFor (pkgs.callPackage ../../base/default_kernel.nix {structuredExtraConfig = (import ./kernel_conf.nix {inherit lib;});});
+    kernelPackages = pkgs.linuxPackagesFor (l.call ../../base/default_kernel.nix {structuredExtraConfig = (import ./kernel_conf.nix {inherit l lib;});});
     #kernelPackages = pkgs.linuxPackagesFor (pkgs.linux_latest.override { structuredExtraConfig = (import ./kernel_conf.nix);});
     blacklistedKernelModules = ["snd" "rfkill" "fjes" "8250_fintek" "eeepc_wmi" "autofs4" "psmouse" "uas"] ++ ["firewire_ohci" "firewire_core" "firewire_sbp2"];
     kernelParams = [
@@ -73,6 +73,23 @@ in {
     firewall.enable = false;
     useNetworkd = true;
 
+    bridges = let
+      b = x: { interfaces = x;};
+    in {
+      br_l_wired = b ["eth_l_wired" "vl_0_wired"];
+      br_l_wifi = b ["eth_l_wifi" "vl_0_wifi"];
+      br_l_wifi_g = b ["eth_l_wifi_g"];
+      br_l_ctl = b ["vl_0_ctl0"];
+    };
+
+    vlans = let
+      vl0 = x: {id = x; interface = "eth_vlan0";};
+    in {
+      "vl_0_ctl0" = vl0 1;
+      "vl_0_wired" = vl0 32;
+      "vl_0_wifi" = vl0 33;
+    };
+    
     interfaces = {
       #"eth_lan" = {
       #  ipv4.addresses = [{ address = "10.19.4.1"; prefixLength = 24;}];
@@ -83,7 +100,7 @@ in {
       #    { address = "fd9d:1852:3555:1200:ff00::1"; prefixLength = 64;}
       #  ];
       #};
-      "eth_l_wired" = {
+      "br_l_wired" = {
         ipv4 = {
           addresses = [
             { address = "10.17.1.1"; prefixLength = 24; }
@@ -96,11 +113,11 @@ in {
         };
         ipv6.addresses = [{ address = "fd9d:1852:3555:200:ff01::1"; prefixLength=64;}];
       };
-      "eth_l_wifi".ipv4 = {
+      "br_l_wifi".ipv4 = {
         addresses = [{ address = "10.17.2.1"; prefixLength = 24; }];
         routes = [{ address = "10.17.2.0"; prefixLength = 24; }];
       };
-      "eth_l_wifi_g".ipv4 = {
+      "br_l_wifi_g".ipv4 = {
         addresses = [{ address = "10.17.3.1"; prefixLength = 24; }];
         routes = [{ address = "10.17.3.0"; prefixLength = 24; }];
       };
@@ -188,7 +205,13 @@ in {
     enableEmergencyMode = false;
     # Put a getty on serial console.
     services."serial-getty@ttyS0".enable = true;
-    network.wait-online.ignoredInterfaces = ["eth_wan1" "tun6_0" "tun6_1"];
+    #network.wait-online.ignoredInterfaces = ["eth_wan1" "eth_l_wifi" "eth_l_wifi_g" "tun6_0" "tun6_1"];
+    network.wait-online.extraArgs = [
+      "-i" "lo"
+      "-i" "c_wg0"
+      "-i" "br_l_wired"
+      "-i" "eth_wan0"
+    ];
   };
   
   # Name network devices statically based on MAC address
@@ -201,7 +224,7 @@ in {
     SUBSYSTEM=="net", ACTION=="add", ATTR{address}=="00:e0:67:1a:5e:0e", KERNEL=="eth*", NAME="eth_l_wired"
     SUBSYSTEM=="net", ACTION=="add", ATTR{address}=="00:e0:67:1a:5e:0f", KERNEL=="eth*", NAME="eth_l_wifi"
     SUBSYSTEM=="net", ACTION=="add", ATTR{address}=="00:e0:67:1a:5e:10", KERNEL=="eth*", NAME="eth_l_wifi_g"
-    SUBSYSTEM=="net", ACTION=="add", ATTR{address}=="00:e0:67:1a:5e:11", KERNEL=="eth*", NAME="eth_o4"
+    SUBSYSTEM=="net", ACTION=="add", ATTR{address}=="00:e0:67:1a:5e:11", KERNEL=="eth*", NAME="eth_vlan0"
 
     # == bw2
     # physically: "lan"
@@ -235,11 +258,11 @@ in {
   ];
 
   security.polkit.enable = false;
-  security.sudo.wheelNeedsPassword = false;
+  security.sudo-rs.wheelNeedsPassword = false;
 
   fileSystems = {
     "/" = {
-      label = "root";
+      #label = "root";
       device = "/dev/mapper/root";
       fsType = "btrfs";
       options = ["noatime" "nodiratime" "space_cache" "autodefrag" "discard=async"];

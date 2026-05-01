@@ -15,6 +15,7 @@
   # SDL2
   SDL2 SDL2_mixer SDL2_image SDL2_gfx SDL2_net SDL2_ttf
   # Graphics stuff.
+  libgbm
   libX11 libXcomposite libXcursor libXinerama libXrandr libXdamage libXfixes libXau libXdmcp libXi libXScrnSaver libXtst libGL libGLU libXxf86vm libXi libXext libXaw libXmu atk libXft libXt libXrender gdk-pixbuf cairo fontconfig.lib freeglut libSM libICE libdrm
   libxkbcommon libxcb libxshmfence
   libXpm.out
@@ -26,7 +27,7 @@
   ## toolkits
   # gnome3.gtk
   ncurses5
-  gnome2.GConf pango.out glib gtk2-x11
+  gnome2.GConf pango.out glib gtk2-x11 gtk3-x11
   glib.out
   icu
   # Audio stuff.
@@ -35,16 +36,16 @@
   nss nspr
   # File parsing
   bzip2.out zziplib xz expat lz4
-  libjpeg.out libjpeg_original.out libtiff.out libwebp libmodplug
+  libjpeg.out libjpeg_original.out libtiff.out libwebp libmodplug libyaml
   # DBs
   sqlite.out
   # Printers ... why?
   cups.lib
   # Crypto
   # (openssl_1_0_2.overrideAttrs ignoreVulns).out
-  libgcrypt nettle openssl.out libkrb5 openldap gnutls.out
+  libgcrypt nettle openssl.out libkrb5 openldap gnutls.out libxcrypt-legacy
   # misc
-  util-linux.out util-linux.lib libgpg-error
+  util-linux.out util-linux.lib libgpg-error libffi
   # Goldberg steam emu
   # protobuf3_9
   protobuf

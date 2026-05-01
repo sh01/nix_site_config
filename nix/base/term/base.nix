@@ -1,7 +1,7 @@
 {pkgs, l, ...}:
 let
-  slib = (pkgs.callPackage ../../lib {});
-  vars = (pkgs.callPackage ../../base/vars.nix {});
+  slib = (l.call ../../lib {});
+  vars = (l.call ../../base/vars.nix {});
 in {
   imports = [
     ../../services/prom_exp_node.nix
@@ -80,6 +80,7 @@ Option "OffTime" "1800"
       enable = true;
       support32Bit = true;
     };
+    bluetooth.enable = false;
   };
   
   boot = {
@@ -102,7 +103,13 @@ if [ -x $LS/setup_user_dirs] . $LS/setup_user_dirs
     };
   }; default ++ [openvpn prsw prsw_net sh_x sh_cbrowser stash]);
 
-  security.sudo.extraConfig = ''
+  security =
+    let
+      sconf = ''
 sh    ALL=(prsw,sh_cbrowser) NOPASSWD: ALL
 '';
+    in {
+      sudo-rs.extraConfig = sconf;
+      sudo.extraConfig = sconf;
+  };
 }

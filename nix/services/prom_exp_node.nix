@@ -32,8 +32,6 @@
     smartctl = {
       port = 9101;
       enable = true;
-      devices = ["/dev/nvme0n1" "/dev/nvme1n1"];
-      maxInterval = "5m";
     };
   };
   l.ext_ports_t = ["9100-9101"];

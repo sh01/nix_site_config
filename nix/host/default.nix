@@ -10,7 +10,7 @@ let
       (import ../lib/l.nix {inherit hostname hostc;} args).call hostc {};
   
   h = hostname:
-    (import <nixpkgs/nixos> {
+    ((import ../lib/base_imports.nix).nixpkgs "nixos" {
       configuration = sysConf hostname;
     });
 
@@ -18,6 +18,6 @@ let
     name = hn;
     value = h hn;
   };
-  hostNs = ["keiko" "bw0" "liel" "nova" "uiharu" "jibril" "yalda" "ika"];
+  hostNs = ["keiko" "bw0" "liel" "nova" "uiharu" "jibril" "yalda" "ika" "kokoro"];
 
 in listToAttrs (map hostConfigP hostNs)

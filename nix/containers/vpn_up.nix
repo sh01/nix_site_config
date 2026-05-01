@@ -1,8 +1,8 @@
 { pkgs, sysPkgs, lib, upAddr, cAddr, l, ... }:
 let
   inherit (lib) mkForce;
-  vars = pkgs.callPackage ../base/vars.nix {};
-  slib = (pkgs.callPackage ../lib {});
+  vars = l.vars;
+  slib = (l.call ../lib {});
   rtable = "up_vpn";
   ifname = "tun_up";
   cdir = "/etc/openvpn/up";
@@ -11,7 +11,7 @@ let
     ip route flush table "${rtable}"
     ip route add throw 10.17.0.0/16 table "${rtable}"
     ip route add throw 10.231.0.0/16 table "${rtable}"
-    ip route add table up_vpn blackhole default
+    ip route add table "${rtable}" blackhole default
 '';
   frSet = pkgs.writeShellScript "set_routes" ''
     PATH=$PATH:${pkgs.iproute2}/bin
@@ -27,10 +27,27 @@ in {
     site
     ../base/nox.nix
     (l.call ./containers_common.nix)
+    (let
+      ifn="tun_up";
+    in (l.call ../services/wireguard/base.nix {
+      inherit ifn;
+      wgAddr = null;
+      scriptUp = ''
+        export PATH=$PATH:${pkgs.iproute2}/bin
+
+        wg syncconf "${ifn}" "/var/local/vpn/default.conf"
+        /var/local/vpn/default.sh
+
+        ip route flush table "${rtable}" || true
+        ip route add throw 10.17.0.0/16 table "${rtable}"
+        ip route add throw 10.231.0.0/16 table "${rtable}"
+        ip route add default dev "${ifname}" table "${rtable}"
+      '';
+    }))
   ];
-
+  
   environment.etc."resolv.conf".text = mkForce "nameserver 8.8.8.8\n";
-
+  
   ### User / Group config
   users = let
     us = with vars.userSpecs {}; default;
@@ -39,7 +56,7 @@ in {
     groups = (slib.mkGroups us);
     inherit (slib.mkUserGroups {}) enforceIdUniqueness;
   };
-
+  
   boot.kernel.sysctl = {
     "net.ipv4.ip_forward" = mkForce true;
     "net.ipv4.conf.all.forwarding" = mkForce true;
@@ -56,7 +73,7 @@ in {
 ${pkgs.openvpn}/bin/openvpn --mktun --dev "${ifname}"
 ip rule add from "${cAddr}" lookup "${rtable}" 
 '';
-
+  
     nftables = {
       enable = true;
       ruleset = ''
@@ -106,35 +123,10 @@ table ip nat {
 '';
     };
   };
-
+  
   services = {
     openssh.enable = mkForce false;
-    openvpn.servers.up.config = ''
-client
-proto udp
-dev ${ifname}
-cd ${cdir}/
-
-float
-resolv-retry infinite
-persist-key
-persist-tun
-remote-cert-tls server
-reneg-sec 0
-fast-io
-
-script-security 2
-route-noexec
-route-up ${frSet}
-down ${frClear}
-auth-retry nointeract
-
-ping 10
-ping-restart 60
-
-config ${cdir}/config
-'';
   };
-
-  environment.systemPackages = with (import ../pkgs {}); sysPkgs;
+  
+  environment.systemPackages = with (l.call ../pkgs {}); sysPkgs;
 }

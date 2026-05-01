@@ -60,6 +60,8 @@ export LESS='-RQP%f %bB/%B (%lB/%L) ?e(EOF):[%pB\%].?x - Next\: %x.:?pB%pB\%..%t
 export S_COLORS=always
 # tar
 export XZ_OPT="-T0"
+# rg
+export RIPGREP_CONFIG_PATH=/etc/ripgrep
 
 ### Shell style settings
 # Colored completions. :)

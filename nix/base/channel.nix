@@ -16,6 +16,7 @@ in {
     nixPath = [
       "nixpkgs=flake:local_nixpkgs"
       "nixos-config=/etc/site/nix/lib/host_config.nix"
+      "site=/etc/site/nix"
     ];
   };
 }

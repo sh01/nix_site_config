@@ -1,7 +1,8 @@
+{lib, l, ...}:
 let
-  vars = (import ../../base/vars.nix);
+  vars = (import ../../base/vars.nix {inherit l lib;});
   ko = vars.kernelOpts;
-in with ko; with (import <nixpkgs/lib/kernel.nix> {lib = null; version = null;}); base // netStd // termHwStd // termVideo // blkStd // {
+in with ko; with (l.i_nixpkgs "lib/kernel.nix" {lib = null; version = null;}); base // netStd // termHwStd // termVideo // blkStd // {
 IRQ_TIME_ACCOUNTING = yes;
 MODULE_FORCE_LOAD = yes;
 MODULE_SRCVERSION_ALL = yes;

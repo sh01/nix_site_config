@@ -1,7 +1,7 @@
-{ config, lib, pkgs, ... }:
+{ l, ... }:
 
 {
-  imports = [ <nixpkgs/nixos/modules/installer/scan/not-detected.nix> ];
+  imports = [(l.i_nixpkgs "nixos/modules/installer/scan/not-detected.nix")];
 
   # PG278Q+intel IGP DP auto-config does not work correctly.
   # Making this work using services.xserver.*Section is a pain. Much easier to just drop in a file.

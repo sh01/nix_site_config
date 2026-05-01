@@ -2,7 +2,7 @@
 let
   inherit (pkgs) callPackage;
   cont = l.call ../../containers {};
-  nft = callPackage ../../base/nft.nix {};
+  nft = l.call ../../base/nft.nix {};
 in {
   imports = [
     ../sys_pulseaudio.nix
@@ -14,6 +14,9 @@ in {
     useDHCP = false;
     firewall.enable = false;
     networkmanager.enable = false;
+
+    # hard-disable DHCP for container interfaces
+    inherit (cont) interfaces;
 
     nftables = {
       enable = true;

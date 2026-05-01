@@ -9,6 +9,8 @@
 host = 127.0.0.2
 port = ${toString port}
 max_upload_size_in_bytes = 10_485_760
+max_single_asset_size_in_bytes = 0
+max_total_asset_size_in_bytes = 10737418240
 ssl = false
 [General]
 save_file = db.sqlite

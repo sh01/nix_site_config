@@ -30,13 +30,18 @@ in rec {
   environment.shells = [ "/run/current-system/sw/bin/zsh" ];
   environment.systemPackages = with pkgs; [ stdenv ];
   users.defaultUserShell = "/run/current-system/sw/bin/zsh";
-
+  
   security = {
-    sudo.execWheelOnly = true;
+    sudo.enable = false;
+    sudo-rs = {
+      enable = true;
+      execWheelOnly = true;
+    };
     pam = {
       services = {
         su.requireWheel = true;
         sudo.requireWheel = true;
+        sudo-rs.requireWheel = true;
       };
       loginLimits = [
         # Default file nr ulimit is low enough to give nix trouble during large builds; raise it.
@@ -55,6 +60,7 @@ in rec {
   boot.kernel.sysctl = {
     "kernel.unprivileged_bpf_disabled" = 1;
     "fs.suid_dumpable" = 1;
+    "kernel.dmesg_restrict" = 0;
   };
   
   environment.shellAliases = {
@@ -67,7 +73,7 @@ in rec {
     ns = "PAGER=cat nix-store";
     nix = "PAGER=cat nix";
     
-    jctl = "journalctl -o short-iso";
+    jctl = "journalctl -o short-iso --no-hostname";
 
     mp2mca = "mplayer2 -af resample=48000:1:2,hrtf -channels 6";
     ga = "git-annex";
@@ -142,6 +148,18 @@ in rec {
         KillUserProcesses=no'';
     };
     cron.enable = true;
+
+    earlyoom = {
+      enable = true;
+      freeMemThreshold = 5;
+      freeMemKillThreshold = 4;
+      extraArgs = [
+        "-p"
+        "--ignore-root-user"
+        "--prefer" "((^|/)(gcc|cc1plus|clang|ld|make|java|chromium|zip|wine|Warframe))|(build|exe$|windows)"
+        "--avoid" "(^|/)(sshd|systemd|zsh|tilda)"
+      ];
+    };
 
     openssh = {
       enable = true;

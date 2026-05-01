@@ -48,6 +48,7 @@ in with pkgs; rec {
     binutils #strings
     pv
     fd
+    ripgrep
     # nix tools
     nvd
     nix-output-monitor
@@ -90,7 +91,6 @@ in with pkgs; rec {
     lm_sensors
     
     mdadm
-    gnufdisk
     gptfdisk
     dosfstools
     btrfs-progs
@@ -232,7 +232,7 @@ in with pkgs; rec {
     #anki
   ];
 
-  gamingBox = with (import ../.. {}); P "gamingBox" [
+  gamingBox = with (import ../.. {inherit pkgs;}); P "gamingBox" [
     nixBld
     # Desktop things
     gui
@@ -287,19 +287,18 @@ in with pkgs; rec {
   ];
 
   games = P "games" [
-    # Borked 2025-03-05
     #cataclysmDDA.git.curses
-    #cataclysm-dda-git
+    #cataclysmDDA.stable.curses
     crawl
-    freeorion
+    # Borked 2025-05-10 24.11+1
+    #freeorion
     wesnoth
     widelands
     # Borked in 21.11
     #warzone2100
   ];
   
-  gui = P "gui" [fonts xorg xlibs guiMisc tilda konsole (import ../kde_conf) (pkgs.callPackage ../scripts {})];
-
+  gui = P "gui" [fonts xorg xlibs guiMisc tilda (pkgs.callPackage ../kde_conf {}) (pkgs.callPackage ../scripts {})];
 
   sys_terminal_wired = P "sys_terminal_wired" [
     cliStd
