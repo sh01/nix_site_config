@@ -24,6 +24,7 @@ in rec {
   imports = [
     ./channel.nix
     ./default_opts.nix
+    ./vuln_mitigations.nix
     (l.call ../lib/hosts/wg.nix {})
   ];
   
