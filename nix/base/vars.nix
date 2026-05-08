@@ -34,6 +34,7 @@ in {
     nix_mirror = ["nix_mirror" 2002 [] [ssh_pub.root_keiko] {home = "/var/cache/nix_mirror";}];
     bouncer = ["bouncer" 2003 [] [] {}];
     wireguard = ["wireguard" 2004 [] [] {}];
+    c_discord = ["c_discord" 2005 [] [] {}];
     cc = ["cc" 2048 [] [] {}];
     dovecot-auth = ["dovecot-auth" 2050 [] [] {}];
     mail-sh = ["mail-sh" 2056 ["dspam"] [] {}];
