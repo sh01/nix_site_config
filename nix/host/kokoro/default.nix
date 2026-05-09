@@ -42,11 +42,11 @@ in rec {
     #};
   };
   systemd.network = l.netX "eth_lan" // {
-    networks."x" = {
-      address = [];
-      routes = [];
-      DHCP = "yes";
-    };
+    #networks."x" = {
+      #address = [];
+      #routes = [];
+      #DHCP = "yes";
+    #};
   };
   
   services.udev.extraRules = (builtins.readFile ./udev.rules);
