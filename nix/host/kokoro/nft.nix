@@ -1,0 +1,43 @@
+{wgInPortStr,...}: ''
+flush ruleset;
+
+table inet filter0 {
+	chain a_input {
+		type filter hook input priority 0; policy accept;
+		iif "lo" counter accept
+    iif "eth_lan" counter goto ext_in
+    iifname "c_wg0" counter goto wg0_in
+	}
+
+	chain a_output {
+		type filter hook output priority 0; policy accept;
+	}
+
+  chain wg0_in {
+    ip version 4 counter goto block
+    # Prometheus exporters
+    #ip6 saddr fd9d:1852:3555:101:0000::1 tcp dport 9100-9101 counter accept
+    ip6 nexthdr ipv6-icmp icmpv6 type { nd-neighbor-solicit, packet-too-big, nd-neighbor-advert, destination-unreachable, nd-router-advert, time-exceeded, echo-request} counter accept
+		tcp dport {${wgInPortStr}} counter accept
+    counter goto notnew
+  }
+
+	chain ext_in {
+		ip protocol icmp icmp type { echo-request, destination-unreachable, time-exceeded, parameter-problem} counter accept
+		ip6 nexthdr ipv6-icmp icmpv6 type { nd-neighbor-solicit, packet-too-big, nd-neighbor-advert, destination-unreachable, nd-router-advert, time-exceeded, echo-request} counter accept
+    udp dport {51820} counter accept
+		counter goto notnew
+	}
+
+	chain notnew {
+		ct state { established, related} accept
+		goto block
+	}
+
+	chain block {
+		meta l4proto tcp counter reject with tcp reset
+		counter reject
+		counter drop
+	}
+}
+''
