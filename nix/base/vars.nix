@@ -7,12 +7,13 @@ let
 in {
   userSpecs = { u2g ? {}, keys ? {}}:
   let
-    sh_keys = keys.sh or [ssh_pub.sh_allison];
+    sh_keys = keys.sh or [ssh_pub.sh_allison ssh_pub.kokoro.sh];
     ratheka_keys = keys.ratheka or [ssh_pub.gungnir.ratheka];
     ilzo_keys = keys.rtanen or [ssh_pub.euphorbia.rtanen];
     sophia_keys = keys.sophia or [ssh_pub.sophia_wot];
   in rec {
     sh = ["sh" 1000 (["wheel" "nix-users" "audio" "video" "sh_x" "stash" "pulse-access" "game_pad" "input_game"] ++ (u2g.sh or [])) sh_keys {}];
+    sh_kokoro = ["sh_kokoro" 1009 (["wheel" "nix-users" "stash"] ++ (u2g.sh or [])) [ssh_pub.kokoro.root] {}];
     sophia = ["sophia" 1006 (["nix-users" "audio" "video" "stash" "pulse-access" "game_pad" "input_game"] ++ (u2g.sh or [])) sophia_keys {}];
     ilzo = ["ilzo" 1007 ["nix-users" "audio" "stash" "pulse-access"] ilzo_keys {}];
     ratheka = ["ratheka" 1008 ["audio" "video" "stash" "pulse-access"] ratheka_keys {}];
