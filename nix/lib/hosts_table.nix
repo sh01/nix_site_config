@@ -4,7 +4,7 @@
   inherit (lib) lists;
   sites = import ../base/sites.nix {inherit lib;};
 
-  HN = s: [s "${s}.sh.s." "${s}.sh.s" "${s}.vpn.sh.s." "${s}.vpn.sh.s"];
+  HN = s: [s "${s}.sh.s." "${s}.sh.s" "${s}.vpn.sh.s." "${s}.vpn.sh.s" "${s}.wg.s."];
   hostRecord = {
     hn, idx, hk_ssh ? "ssh-ed25519 _NOKEY", hk_wg ? null, site_name ? null, names ? HN hn, addr_local ? null, addr_global ? null,
     wg_want_peer ? (x: false)
