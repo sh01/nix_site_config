@@ -30,10 +30,10 @@ in {
         ];
         ipv6.addresses = [
           #{ address = "2001:470:7af3:1:1::2"; prefixLength = 80;}
-          { address = "fd9d:1852:3555:0200::2"; prefixLength = 56;}
+          { address = "fd9d:1852:3555:0200:ff01::2"; prefixLength = 56;}
         ];
         ipv6.routes = [
-          { address = "fd9d:1852:3555::"; prefixLength = 48; via = "fd9d:1852:3555:200::1";}
+          #{ address = "fd9d:1852:3555::"; prefixLength = 48; via = "fd9d:1852:3555:200::1";}
         ];
       tempAddress = "disabled";
       };
