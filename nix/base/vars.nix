@@ -32,7 +32,7 @@ in {
     ### System users
     backup_client = ["backup-client" 2000 [] [ssh_pub.root_keiko] {}];
     openvpn = ["openvpn" 2001 [] [] {}];
-    nix_mirror = ["nix_mirror" 2002 [] [ssh_pub.root_keiko] {home = "/var/cache/nix_mirror";}];
+    nix_mirror = ["nix_mirror" 2002 [] [ssh_pub.root_keiko] {home = "/var/cache/nix_mirror"; createHome=true;}];
     bouncer = ["bouncer" 2003 [] [] {}];
     wireguard = ["wireguard" 2004 [] [] {}];
     c_discord = ["c_discord" 2005 [] [] {}];
