@@ -29,7 +29,7 @@ in {
           {address = "0.0.0.0"; prefixLength = 0; via = "10.17.1.1";}
         ];
         ipv6.addresses = [
-          { address = "2001:470:7af3:1:1::2"; prefixLength = 80;}
+          #{ address = "2001:470:7af3:1:1::2"; prefixLength = 80;}
           { address = "fd9d:1852:3555:0200::2"; prefixLength = 56;}
         ];
         ipv6.routes = [
