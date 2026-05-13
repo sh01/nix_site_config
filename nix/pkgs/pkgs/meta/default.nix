@@ -226,7 +226,7 @@ in with pkgs; rec {
     
     gucharmap
     
-    clementine
+    #clementine
     hexchat
     pavucontrol
     #anki

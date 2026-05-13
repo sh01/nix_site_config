@@ -1,0 +1,1 @@
+SUBSYSTEM=="net", ACTION=="add", ATTR{address}=="9c:2d:cd:4e:6f:89", KERNEL=="eth*", NAME="eth_lan"

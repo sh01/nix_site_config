@@ -9,7 +9,11 @@ in {
 
   services = {
     pipewire.enable = false;
-    libinput.enable = true;
+    libinput = {
+      enable = true;
+      touchpad.scrollMethod = "edge";
+      mouse.scrollMethod = "edge";
+    };
     displayManager = {
       sddm = {
         enable = true;

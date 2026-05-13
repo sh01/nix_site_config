@@ -1,5 +1,4 @@
 let
- HN = s: [s] ++ [(s + ".sh.s.") (s + ".sh.s") (s + ".vpn.sh.s.") (s + ".vpn.sh.s")];
 in rec {
   sh_allison = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDP2ErHhg1qHz/tsfoqjf9Z1TutbVWxPozW7kgOafrX3 sh@allison.sh.s.";
   sophia_wot = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJJumYSqoetISOVw6hyfLdmJGdIBDr72E3WvnBV1Jh45 sophia@wot";
@@ -18,8 +17,8 @@ in rec {
   };
   
   kokoro = {
-    sh = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIICdTEAJL0W3GwbSqby9UA5WkmGy/U7cmFvgMmAInj+p sh@kokoro";
-    root = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBklpUEs9lcmLxMlwQ6cQk0Fn6+F83D76g7dN4jEQgNN root@kokoro";
+    root = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIQTXd11vOlBzmKHuO4SAdK96bGhk9gfq39cNq9Ufsjt root@kokoro";
+    sh = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKmL3vdvRy2baTh/wJTRB5kLOgJAUEfgjBvoicrAYx4Z sh@kokoro";
   };
 
   rune = rec {

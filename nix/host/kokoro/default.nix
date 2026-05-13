@@ -37,17 +37,21 @@ in rec {
   ### Networking
   networking = l.netHostInfo // {
     useNetworkd = true;
-    #interfaces."eth_lan" = {
-    #  useDHCP = true;
-    #};
+    nftables = {
+      enable = true;
+      ruleset = (l.call ./nft.nix {inPortStr=","; wgInPortStr="22";});
+    };
+  
   };
   systemd.network = l.netX "eth_lan" // {
-    networks."x" = {
-      address = [];
-      routes = [];
-      DHCP = "yes";
-    };
+    #networks."x" = {
+      #address = [];
+      #routes = [];
+      #DHCP = "yes";
+    #};
   };
+
+  hardware.pulseaudio.enable = mkForce false;
   
   services.udev.extraRules = (builtins.readFile ./udev.rules);
   # powerManagement.cpuFreqGovernor = "powersave";

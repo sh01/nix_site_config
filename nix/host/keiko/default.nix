@@ -3,6 +3,7 @@
 
 let
   inherit (lib) mkForce;
+  ssh_pub = import ../../base/ssh_pub.nix;
 in {
   imports = with l.conf; [
     default
@@ -28,7 +29,7 @@ in {
           {address = "0.0.0.0"; prefixLength = 0; via = "10.17.1.1";}
         ];
         ipv6.addresses = [
-          { address = "2001:470:7af3:1:1::2"; prefixLength = 80;}
+          #{ address = "2001:470:7af3:1:1::2"; prefixLength = 80;}
           { address = "fd9d:1852:3555:0200::2"; prefixLength = 56;}
         ];
         ipv6.routes = [
@@ -166,10 +167,12 @@ test -e /dev/mapper/a7-main
 
   ### User / Group config
   # Define paired user/group accounts.
-  users = l.lib.mkUserGroups (with l.vars.userSpecs {}; default ++ [
+  # {keys={"sh"=[];};}
+  users = (l.lib.mkUserGroups (with l.vars.userSpecs {keys={"sh"=[ssh_pub.kokoro.sh ssh_pub.kokoro.root];};}; default ++ [
     sh cc es_github mail-sh
-    sh_yalda
-  ]);
+    #sh_yalda
+    sh_kokoro
+  ]));
 
   # The NixOS release to be compatible with for stateful data such as databases.
   system.stateVersion = "16.09";
