@@ -5,7 +5,7 @@ let
   inherit (lib.attrsets) mapAttrsToList;
   hostsTable = (import ../../lib/hosts_table.nix {inherit lib;});
   
-  port = 51820;
+  port = 57235;
   
   confSec = {hn, key, pAddr, cAddr, extra}: if (key == null) || (cAddr == null) || (hn == l.hostname) then "" else
     "# ${hn}\n" + ''

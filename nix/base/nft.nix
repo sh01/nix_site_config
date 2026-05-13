@@ -3,6 +3,7 @@ let
   inherit (pkgs.lib) intersperse concatStrings;
   portsWarframe = "4970,4975,4980,4985,4990,4995";
   portsAIWar = "32320";
+  portsWg = "57235";
 in rec {
   conf_simple = ports: let
     inPortStr = concatStrings (intersperse "," (map toString ports));
@@ -43,7 +44,7 @@ table inet filter0 {
 		ip6 nexthdr ipv6-icmp icmpv6 type { nd-neighbor-solicit, packet-too-big, nd-neighbor-advert, destination-unreachable, nd-router-advert, time-exceeded, echo-request} counter accept
 		tcp dport {${inPortStr}} counter accept
 		tcp dport {22,7777} counter accept
-		udp dport {51820} counter accept
+		udp dport {${portsWg}} counter accept
 		counter goto notnew
 	}
 

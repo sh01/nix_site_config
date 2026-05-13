@@ -28,7 +28,7 @@ table inet filter0 {
 		ip protocol icmp icmp type { echo-request, destination-unreachable, time-exceeded, parameter-problem} counter accept
 		ip6 nexthdr ipv6-icmp icmpv6 type { nd-neighbor-solicit, packet-too-big, nd-neighbor-advert, destination-unreachable, nd-router-advert, time-exceeded, echo-request} counter accept
 		tcp dport {${inPortStr}} counter accept
-    udp dport {51820} counter accept
+    udp dport {57235} counter accept
 		counter goto notnew
 	}
 
