@@ -2,6 +2,7 @@
 with l.i_nixpkgs "lib/kernel.nix" {lib = null;};
 let
   inherit (lib) mkForce;
+  fc = x: mkForce (option x);
   ssh_pub = import ./ssh_pub.nix;
   ssho_gitannex = ''command="PATH=/run/current-system/sw/bin/ GIT_ANNEX_SHELL_READONLY=true git-annex-shell -c \"$SSH_ORIGINAL_COMMAND\"" '';
 in {
@@ -80,10 +81,6 @@ NFT_REJECT = yes;
 #NFT_COMPAT = option yes;
 
 NF_CT_NETLINK = yes;
-NF_DEFRAG_IPV4 = yes;
-NF_REJECT_IPV4 = yes;
-NF_TABLES_IPV4 = yes;
-NF_TABLES_IPV6 = yes;
 
 NETFILTER_NETLINK = yes;
 NETFILTER_NETLINK_LOG = yes;
@@ -95,25 +92,6 @@ NETFILTER_XT_MATCH_CONNMARK = yes;
 NETFILTER_XT_MATCH_CONNTRACK = yes;
 NETFILTER_XT_MATCH_POLICY = yes;
 NETFILTER_XT_MATCH_STATE = yes;
-
-IP_DCCP = option module;
-IP_DCCP_CCID3 = option no;
-IP_NF_IPTABLES = yes;
-IP_NF_FILTER = yes;
-IP_NF_TARGET_REJECT = yes;
-IP_NF_MANGLE = yes;
-IP_NF_RAW = yes;
-IP_NF_SECURITY = yes;
-
-NF_DEFRAG_IPV6 = yes;
-NF_REJECT_IPV6 = yes;
-IP6_NF_IPTABLES = yes;
-IP6_NF_MATCH_IPV6HEADER = yes;
-IP6_NF_FILTER = yes;
-IP6_NF_TARGET_REJECT = yes;
-IP6_NF_MANGLE = yes;
-IP6_NF_RAW = yes;
-IP6_NF_SECURITY = yes;
 
 TUN = yes;
 
@@ -187,6 +165,15 @@ NVIDIA_SHIELD_FF = mkForce (option no);
 #IOSCHED_CFQ = option yes;
 LDM_PARTITION = option yes;
 SECURITY_SELINUX_BOOTPARAM_VALUE = option no;
+ZPOOL = fc no;
+DRM_HYPERV = fc no;
+DRM_NOUVEAU_GSP_DEFAULT = fc no;
+EXT3_FS = fc no;
+EXT3_FS_POSIX_ACL = fc no;
+EXT3_FS_SECURITY = fc no;
+FB_HYPERV = fc no;
+IP_DCCP_CCID3 = fc no;
+IP_NF_TARGET_REDIRECT = fc no;
 
 VMD = yes;
 CRYPTO_AES_NI_INTEL = yes;
@@ -259,7 +246,6 @@ SCSI_MPT2SAS = yes;
 
 EXT2_FS = yes;
 EXT2_FS_XATTR = yes;
-EXT3_FS = yes;
 EXT4_FS = yes;
 BTRFS_FS = yes;
 
