@@ -80,3 +80,4 @@ export MPV_HOME=/etc/mpv
 # Aliases
 ls='ls --color=auto --time-style=long-iso'
 exa='exa -B --time-style=long-iso'
+eza='eza -B --time-style=long-iso'

@@ -67,6 +67,7 @@ in rec {
   environment.shellAliases = {
     grep = "grep --color=auto";
     ls = "ls --color=auto --time-style=long-iso";
+    eza = "eza --time-style=long-iso";
     hd = "hexdump -C";
     he = "hexedit --color";
 
