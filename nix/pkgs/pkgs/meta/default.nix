@@ -35,6 +35,7 @@ in with pkgs; rec {
     screen
     tmux
     tree
+    eza
     zsh
     iotop
     lsof
