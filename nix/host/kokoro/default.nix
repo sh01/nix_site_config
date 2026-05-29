@@ -14,7 +14,7 @@ in rec {
     (l.call ../../base/std_efi_boot.nix {structuredExtraConfig=(l.call ./kernel_conf.nix {});})
     #(l.call ../../base/term/gaming_box.nix)
     #((l.call ../../containers {}).termC ssh_pub.jibril)
-    ../../base/term/game_pads.nix
+    (l.call ../../base/libinput_kb.nix)
   ] ++ [l.srv.wireguard];
   
   ### Boot config
@@ -52,6 +52,16 @@ in rec {
   };
 
   hardware.pulseaudio.enable = mkForce false;
+  #hardware.trackpoint = {
+  #  enable = true;
+  #  device = "SYNA800E:00 06CB:CE67 Mouse";
+  #};
+
+  services.xserver = {
+    synaptics = {
+      enable = true;
+    };
+  };
   
   services.udev.extraRules = (builtins.readFile ./udev.rules);
   # powerManagement.cpuFreqGovernor = "powersave";
