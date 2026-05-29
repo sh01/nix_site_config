@@ -1,1 +1,3 @@
 SUBSYSTEM=="net", ACTION=="add", ATTR{address}=="9c:2d:cd:4e:6f:89", KERNEL=="eth*", NAME="eth_lan"
+# Disable touchscreen
+SUBSYSTEM=="input", ENV{ID_INPUT_TOUCHSCREEN}=="1", MODE="0"
