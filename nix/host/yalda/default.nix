@@ -34,6 +34,7 @@ in rec {
     (l.call ./hardware-configuration.nix)
     (l.call ../../base/term/boot.nix)
     ../../base/hw/intel
+    ../../base/hw/logitech_marble.nix
     (l.call ../../base/term/desktop.nix)
     (l.call ../../base/term/gaming_box.nix)
     (cont.termC ssh_pub)
