@@ -10,7 +10,6 @@ in {
     site
     (l.call ./hardware-configuration.nix {})
     ../../base/nox.nix
-    ../../fix/19_9.nix
     ../../base/hw/intel
     l.ntpClient
     (l.call ../../base/std_efi_boot.nix {structuredExtraConfig = (l.call ./kernel_conf.nix {});})

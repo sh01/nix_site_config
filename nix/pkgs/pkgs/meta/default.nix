@@ -120,7 +120,7 @@ in with pkgs; rec {
 
   ### Advanced file management
   AFM = P "AFM" [
-    gitAndTools.git-annex
+    git-annex
     rippkgs
   ];
 
@@ -202,7 +202,7 @@ in with pkgs; rec {
 
     xclock
     xdpyinfo
-    glxinfo
+    mesa-demos
     xinit
     xrandr
     xvinfo
@@ -212,7 +212,7 @@ in with pkgs; rec {
     xss-lock
 
     python27Full
-    python3Full
+    python3
   ];
 
   # To link directly into lib dirs for use by non-Nix programs

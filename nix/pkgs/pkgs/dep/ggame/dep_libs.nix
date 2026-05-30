@@ -52,4 +52,4 @@
   utillinux.out at-spi2-atk at-spi2-core
 ] ++
   # 2024-03-07: Broken on x86
-  lib.optionals (!is32) [python3Packages.pygame python3Packages.pygame_sdl2 python3Packages.pygame-gui]
+  lib.optionals (!is32) [python3Packages.pygame python3Packages.pygame-sdl2 python3Packages.pygame-gui]

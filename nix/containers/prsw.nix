@@ -18,8 +18,8 @@ in {
   systemd.services = srvs;
   
   hardware.graphics = {
-    extraPackages = [pkgs.amdvlk];
-    extraPackages32 = [pkgs.driversi686Linux.amdvlk];
+    extraPackages = [];
+    extraPackages32 = [];
     enable = true;
     enable32Bit = true;
   };

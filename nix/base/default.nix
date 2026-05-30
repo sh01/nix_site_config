@@ -146,8 +146,9 @@ in rec {
     
     logind = {
       lidSwitch = "lock";
-      extraConfig = ''
-        KillUserProcesses=no'';
+      settings.Login = {
+        KillUserProcesses = false;
+      };
     };
     cron.enable = true;
 
@@ -182,7 +183,7 @@ in rec {
 
   #### Nixpkgs
   nixpkgs.config.allowUnfree = false;
-  nixpkgs.config.permittedInsecurePackages = [ "python-2.7.18.7" "python-2.7.18.8" ];
+  nixpkgs.config.permittedInsecurePackages = [ "python-2.7.18.7" "python-2.7.18.8" "python-2.7.18.12" ];
 
   ##### Nix source and build config
   nix = {
