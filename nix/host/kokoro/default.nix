@@ -51,7 +51,7 @@ in rec {
     #};
   };
 
-  #hardware.pulseaudio.enable = mkForce false;
+  services.pulseaudio.enable = mkForce false;
   #hardware.trackpoint = {
   #  enable = true;
   #  device = "SYNA800E:00 06CB:CE67 Mouse";

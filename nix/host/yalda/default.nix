@@ -72,7 +72,7 @@ in rec {
           RemainAfterExit = "yes";
         };
         
-        path = with pkgs; [coreutils eject lvm2 kmod cryptsetup utillinux];
+        path = with pkgs; [coreutils eject lvm2 kmod cryptsetup util-linux];
         script = ''
 mountpoint -q /mnt/ys1 && exit 0
 # Set up /mnt/ys1

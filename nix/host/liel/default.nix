@@ -77,7 +77,7 @@ in {
         serviceConfig = {
           Restart = "on-failure";
         };
-        path = with pkgs; [coreutils eject lvm2 kmod cryptsetup utillinux];
+        path = with pkgs; [coreutils eject lvm2 kmod cryptsetup util-linux];
         script = ''
 PART=/dev/disk/by-partlabel/liel_s1
 LVOL=s0_v

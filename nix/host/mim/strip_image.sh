@@ -1,7 +1,7 @@
 #!/bin/sh
 
 
-#PATH=$PATH:${pkgs.utillinux}/bin:${pkgs.e2fsprogs}/bin
+#PATH=$PATH:${pkgs.util-linux}/bin:${pkgs.e2fsprogs}/bin
 img=$1
 if [ ! -e "$img" ]; then
     echo "Nonexistent path: $img"

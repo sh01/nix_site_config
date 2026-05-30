@@ -3,7 +3,7 @@
 {
   imports = [(l.i_nixpkgs "nixos/modules/installer/scan/not-detected.nix")];
   swapDevices = [];
-  hardware.pulseaudio.extraConfig = ''
+  services.pulseaudio.extraConfig = ''
 load-module module-alsa-card        device_id="1" namereg_fail=false tsched=yes fixed_latency_range=no ignore_dB=no deferred_volume=yes use_ucm=yes avoid_resampling=no
 load-module module-alsa-card        device_id="0" namereg_fail=false tsched=yes fixed_latency_range=no ignore_dB=no deferred_volume=yes use_ucm=yes avoid_resampling=no
 load-module module-null-sink        sink_name=auto_null sink_properties='device.description="Dummy Output"'

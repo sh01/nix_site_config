@@ -9,6 +9,11 @@ in {
 
   services = {
     pipewire.enable = false;
+    pulseaudio = {
+      enable = true;
+      support32Bit = true;
+    };
+    
     libinput = {
       enable = true;
       touchpad.scrollMethod = "edge";
@@ -79,10 +84,6 @@ Option "OffTime" "1800"
     graphics = {
       enable = true;
       enable32Bit = true;
-    };
-    pulseaudio = {
-      enable = true;
-      support32Bit = true;
     };
     bluetooth.enable = false;
   };
