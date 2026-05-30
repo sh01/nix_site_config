@@ -1,9 +1,8 @@
 { pkgs, ...}:
 
-pkgs.substituteAll {
+pkgs.replaceVars ./start_nix.py {
   name = "start_nix";
   dir = "bin";
-  src = ./start_nix.py;
   isExecutable = true;
   python3 = [pkgs.python3];
 }

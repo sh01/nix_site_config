@@ -4,14 +4,17 @@
 # the home-dir confs and update the actual scripts along with the rest of the
 # system.
 
-{pkgs, ...}:
-pkgs.substituteAllFiles {
-  name = "SH_scripts";
-  bash = pkgs.bash;
-  python3 = pkgs.python3;
-  iproute2 = pkgs.iproute2;
-
-  src = ./s;
-  files = ["share" "bin"];
-  postInstall = "chmod a+x $out/share/local/bin/* $out/bin/*";
-}
+{pkgs, stdenv, ...}: let
+  vars = {
+    bash = pkgs.bash;
+    python3 = pkgs.python3;
+    iproute2 = pkgs.iproute2;
+    files = ["share" "bin"];
+    postInstall = "chmod a+x $out/share/local/bin/* $out/bin/*";
+  };
+  o = import ../../../lib/substAll {
+    inherit stdenv vars;
+    name = "SH_scripts";
+    src = ./s;
+  };
+in o

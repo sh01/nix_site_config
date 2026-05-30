@@ -1,9 +1,8 @@
 { pkgs, ...}:
 
-pkgs.substituteAll {
+pkgs.replaceVars ./blk_chk.py {
   name = "blk_chk";
   dir = "bin";
-  src = ./blk_chk.py;
   isExecutable = true;
   python3 = [pkgs.python3];
 }

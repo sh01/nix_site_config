@@ -1,7 +1,7 @@
 {pkgs, ...}:
 with pkgs.lib; rec {
 
-  subScript = args: pkgs.substituteAll ({
+  subScript = args: pkgs.replaceVars ({
     isExecutable = true;
   } // args);
 
