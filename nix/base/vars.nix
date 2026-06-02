@@ -98,22 +98,11 @@ NETFILTER_XT_MATCH_STATE = yes;
 
 IP_DCCP = option module;
 IP_DCCP_CCID3 = option no;
-IP_NF_IPTABLES = yes;
-IP_NF_FILTER = yes;
-IP_NF_TARGET_REJECT = yes;
-IP_NF_MANGLE = yes;
-IP_NF_RAW = yes;
-IP_NF_SECURITY = yes;
 
 NF_DEFRAG_IPV6 = yes;
 NF_REJECT_IPV6 = yes;
 IP6_NF_IPTABLES = yes;
 IP6_NF_MATCH_IPV6HEADER = yes;
-IP6_NF_FILTER = yes;
-IP6_NF_TARGET_REJECT = yes;
-IP6_NF_MANGLE = yes;
-IP6_NF_RAW = yes;
-IP6_NF_SECURITY = yes;
 
 TUN = yes;
 
@@ -259,7 +248,6 @@ SCSI_MPT2SAS = yes;
 
 EXT2_FS = yes;
 EXT2_FS_XATTR = yes;
-EXT3_FS = yes;
 EXT4_FS = yes;
 BTRFS_FS = yes;
 
