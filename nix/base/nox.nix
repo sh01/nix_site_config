@@ -52,6 +52,7 @@
     (self: super: {
       x11Support = false;
       libX11Support = false;
+      libXtSupport = false;
       guiSupport = false;
       withGui = false;
       gtkSupport = false;
