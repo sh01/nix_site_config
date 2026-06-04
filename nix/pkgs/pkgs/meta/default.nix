@@ -1,4 +1,4 @@
-{pkgs, lib, system, ...}:
+{pkgs, lib, ...}:
 let
   inherit (pkgs) stdenv;
   P = bname: d: stdenv.mkDerivation (rec {

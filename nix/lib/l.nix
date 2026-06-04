@@ -1,8 +1,9 @@
-{hostc, hostname}: {lib, config, pkgs, system, ...}:
+{hostc, hostname}: {lib, config, pkgs, stdenv, ...}:
 let
   inherit (builtins) elemAt;
   inherit (lib.strings) fixedWidthString;
   inherit (lib.trivial) toHexString;
+  inherit (stdenv.hostPlatform) system;
 
   callWith = autoargs: fn: args:
     let
@@ -11,7 +12,8 @@ let
   call = (callWith autoArgs);
 
   autoArgs = {
-    inherit lib config pkgs call l system;
+    inherit lib config pkgs call l stdenv;
+    host_system = system;
   };
 
   _sites = call ../base/sites.nix {};

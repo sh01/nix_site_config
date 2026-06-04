@@ -1,13 +1,13 @@
-{ system ? builtins.currentSystem, pkgs ? null, ... }:
+{ host_system ? builtins.currentSystem, pkgs ? null, ... }:
 #assert pkgs != null;
 let
-  pkgs_base = if pkgs != null then pkgs else (import <nixpkgs> { inherit system; });
+  pkgs_base = if pkgs != null then pkgs else (import <nixpkgs> { inherit host_system; });
   pkgs_ = pkgs_base // self;
   callPackage = pkgs_.lib.callPackageWith(pkgs_);
   self = rec {
-    inherit callPackage;
+    inherit callPackage host_system;
     pkgs = pkgs_;
-    arch32 = (import ./default.nix { system = "i686-linux"; inherit pkgs;});
+    arch32 = (import ./default.nix { host_system = "i686-linux"; inherit pkgs;});
 
     start_nix = callPackage ./pkgs/start_nix {};
 

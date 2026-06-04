@@ -1,6 +1,6 @@
 # Set 32/64bit nix-ld binaries and paths for using ggame dirs.
 {pkgs, l, ...}: let
-  pkgs32 = (l.i_nixpkgs "" { system="i686-linux"; });
+  pkgs32 = (l.i_nixpkgs "" { host_system="i686-linux"; });
   ld = pkgs: let
     ldp = pkgs."nix-ld";
   in "${pkgs.nix-ld}/libexec/nix-ld";

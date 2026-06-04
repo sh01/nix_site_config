@@ -3,7 +3,7 @@
 
 let
   inherit (builtins) listToAttrs;
-  sysConf = hostname: {lib, config, pkgs, system, ...}@args:
+  sysConf = hostname: {lib, config, pkgs, stdenv, ...}@args:
     let
       hostc = ./. + ("/" + hostname);
     in

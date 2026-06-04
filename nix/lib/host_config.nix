@@ -1,4 +1,4 @@
-{system, lib, pkgs, ...}@args:
+{lib, pkgs, stdenv, ...}@args:
 let
   hostname = builtins.getEnv "NIX_HOST";
   hostc = ../host + ("/" + hostname);
