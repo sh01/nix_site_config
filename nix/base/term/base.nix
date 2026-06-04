@@ -64,10 +64,13 @@ Option "OffTime" "1800"
   };
 
   # xsecurelock setup.
-  programs."xss-lock" = {
+  programs = {
+    "xss-lock" = {
       enable = true;
       extraOptions = [''-l''];
       lockerCommand = ''env XSECURELOCK_PASSWORD_PROMPT=time_hex XSECURELOCK_SHOW_DATETIME=1 XSECURELOCK_DATETIME_FORMAT='%%Y-%%m-%%d %%H:%%M:%%S' XSECURELOCK_SHOW_HOSTNAME=1 XSECURELOCK_SHOW_USERNAME=1 ${pkgs.xsecurelock}/bin/xsecurelock'';
+    };
+    "nix-index".enable = true;
   };
   
   networking = {
