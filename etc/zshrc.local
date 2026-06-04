@@ -8,7 +8,7 @@ HISTSIZE=100000
 SAVEHIST=4611686018427387904
 
 # NixOS annoyingly insists on defining a command_not_found_handler() that breaks stuff. Get rid of it here.
-unfunction command_not_found_handler || true
+unfunction command_not_found_handler 2>/dev/null || true
 
 export PATH=~/.exe:${PATH}
 
