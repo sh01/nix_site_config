@@ -7,7 +7,7 @@ let
 in {
   imports = with l.conf; [
     default
-    ../base/default_fonts.nix;
+    ../base/default_fonts.nix
     site
     ../base/alsa2pulse.nix
     (l.call ./containers_common.nix)
