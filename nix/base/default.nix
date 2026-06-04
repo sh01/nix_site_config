@@ -24,6 +24,7 @@ in rec {
   imports = [
     ./channel.nix
     ./default_opts.nix
+    ./default_fonts.nix
     ./vuln_mitigations.nix
     (l.call ../lib/hosts/wg.nix {})
   ];
@@ -275,7 +276,6 @@ fi
   programs.ssh.startAgent = false;
 
   ######## X-windows things
-  fonts.fontconfig.defaultFonts.serif = [ "DejaVu Sans" ];
   #### Docs
   documentation = {
     dev.enable = true;

@@ -7,6 +7,7 @@ let
 in {
   imports = with l.conf; [
     default
+    ../base/default_fonts.nix;
     site
     ../base/alsa2pulse.nix
     (l.call ./containers_common.nix)
@@ -61,11 +62,6 @@ in {
         Gateway = "fd00:ffff::1";
       }];
     };
-  };
-  
-  fonts = {
-    enableDefaultPackages = true;
-    fontDir.enable = true;
   };
   
   environment.systemPackages = with (l.call ../pkgs {}); sysPkgs ++ [SH_dep_gbase];
