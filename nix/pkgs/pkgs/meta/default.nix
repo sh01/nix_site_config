@@ -34,6 +34,7 @@ in with pkgs; rec {
     hexedit
     screen
     tmux
+    zellij
     tree
     eza
     zsh
@@ -50,10 +51,12 @@ in with pkgs; rec {
     pv
     fd
     ripgrep
+    
     # nix tools
     nvd
     nix-output-monitor
     jq
+    nixos-rebuild-ng
 
     emacs_packages
 
@@ -68,10 +71,12 @@ in with pkgs; rec {
     python3Packages.pyusb
     bc
 
+    # net
+    iproute2
     iputils
     ethtool
     netcat
-    # nc6
+    net-tools
     socat
     tcpdump
     traceroute
@@ -85,6 +90,7 @@ in with pkgs; rec {
     dnsutils
     wireguard-tools
 
+    # hardware
     acpi
     pciutils
     usbutils
@@ -299,7 +305,15 @@ in with pkgs; rec {
     #warzone2100
   ];
   
-  gui = P "gui" [fonts xorg xlibs guiMisc tilda (pkgs.callPackage ../kde_conf {}) (pkgs.callPackage ../scripts {})];
+  gui = P "gui" [
+    fonts
+    xorg xlibs
+    guiMisc
+    tilda
+    kitty
+    (pkgs.callPackage ../kde_conf {})
+    (pkgs.callPackage ../scripts {})
+  ];
 
   sys_terminal_wired = P "sys_terminal_wired" [
     cliStd
