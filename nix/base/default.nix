@@ -1,6 +1,6 @@
 {config, lib, pkgs, l, ...}:
 let
-  inherit (lib) mkDefault;
+  inherit (lib) mkDefault mkForce;
   # Recursively read all files from ./etc and build an environment.etc value.
   med = let bp = (builtins.toString ../../etc); in p: if p == "" then bp else bp  + "/" + p;
   pdir = (p:
@@ -143,6 +143,7 @@ in rec {
 
   services = {
     udisks2.enable = lib.mkOverride 90 false;
+    tumbler.enable = mkForce false;
     
     logind.settings.Login = {
       HandleLidSwitch = "lock";
