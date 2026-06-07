@@ -5,15 +5,17 @@
 # system.
 
 {pkgs, stdenv, ...}: let
-  vars = {
+  substs = {
     bash = pkgs.bash;
     python3 = pkgs.python3;
     iproute2 = pkgs.iproute2;
-    files = ["share" "bin"];
+  };
+  attrs = {
     postInstall = "chmod a+x $out/share/local/bin/* $out/bin/*";
   };
   o = import ../../../lib/substAll {
-    inherit stdenv vars;
+    inherit (pkgs) lib;
+    inherit stdenv attrs substs;
     name = "SH_scripts";
     src = ./s;
   };
