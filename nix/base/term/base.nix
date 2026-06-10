@@ -29,7 +29,7 @@ in {
     
     xserver = {
       enable = true;
-
+      
       displayManager = {
         sx.enable = true;
         startx.enable = true;
@@ -41,7 +41,7 @@ in {
           enableScreensaver = false;
         };
       };
-
+      
       # Broken 2016-04-24 16.03.581.e409886
       #exportConfiguration = true;
       serverFlagsSection = ''
@@ -51,7 +51,7 @@ Option "SuspendTime" "900"
 Option "OffTime" "1800"
 '';
     };
-
+    
     dnsmasq = {
       enable = true;
       settings = {
@@ -62,7 +62,7 @@ Option "OffTime" "1800"
       };
     };
   };
-
+  
   # xsecurelock setup.
   programs = {
     "xss-lock" = {
@@ -71,6 +71,13 @@ Option "OffTime" "1800"
       lockerCommand = ''env XSECURELOCK_PASSWORD_PROMPT=time_hex XSECURELOCK_SHOW_DATETIME=1 XSECURELOCK_DATETIME_FORMAT='%%Y-%%m-%%d %%H:%%M:%%S' XSECURELOCK_SHOW_HOSTNAME=1 XSECURELOCK_SHOW_USERNAME=1 ${pkgs.xsecurelock}/bin/xsecurelock'';
     };
     "nix-index".enable = true;
+  };
+  
+  systemd.user.services."xss-lock" = {
+    startLimitIntervalSec = 0;
+    serviceConfig = {
+      RestartSec = "2s";
+    };
   };
   
   networking = {
@@ -110,7 +117,7 @@ if [ -x $LS/setup_user_dirs] . $LS/setup_user_dirs
       sh = ["sh_cbrowser"];
     };
   }; default ++ [openvpn prsw prsw_net sh_x sh_cbrowser stash]);
-
+  
   security =
     let
       sconf = ''
