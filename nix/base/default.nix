@@ -23,6 +23,7 @@ in rec {
 
   imports = [
     ./channel.nix
+    ./kbd.nix
     ./default_opts.nix
     ./default_fonts.nix
     ./vuln_mitigations.nix
@@ -139,7 +140,6 @@ in rec {
   };
   console = {
     font = "Lat2-Terminus16";
-    keyMap = "us";
   };
 
   services = {

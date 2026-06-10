@@ -23,7 +23,7 @@ in {
     prsw_net = ["prsw_net" 1005 ["audio" "video" "sh_x" "stash" "pulse-access" "input_game"] (keys.sh_prsw or []) {}];
     sh_x = ["sh_x" 1002 [] [] {}];
     sh_cbrowser = ["browsers_sh" 1003 ["sh_x"] (keys.sh_cbrowser or []) {home="/home/browsers/sh";}];
-    stash = ["stash" 1004 [] (sh_keys ++ [ssh_pub.root_keiko]) {}];
+    stash = ["stash" 1004 [] (sh_keys ++ [ssh_pub.keiko.root]) {}];
     alyssa_calvaria = ["alyssa" 1205 ["audio" "video" "pulse-access"] [ssh_pub.calvaria.alyssa ssh_pub.zeno.alyssa ssh_pub.aoko.alyssa] {}];
     alyssa = ["alyssa" 1205 [] [ssh_pub.zeno.alyssa ssh_pub.aoko.alyssa] {}];
 
@@ -31,9 +31,9 @@ in {
     sh_yalda = ["sh_yalda" 1536 [] [(ssho_gitannex + ssh_pub.yalda.sh)] {}];
 
     ### System users
-    backup_client = ["backup-client" 2000 [] [ssh_pub.root_keiko] {}];
+    backup_client = ["backup-client" 2000 [] [ssh_pub.keiko.root] {}];
     openvpn = ["openvpn" 2001 [] [] {}];
-    nix_mirror = ["nix_mirror" 2002 [] [ssh_pub.root_keiko] {home = "/var/cache/nix_mirror"; createHome=true;}];
+    nix_mirror = ["nix_mirror" 2002 [] [ssh_pub.keiko.root ssh_pub.kokoro.root] {home = "/var/cache/nix_mirror"; createHome=true;}];
     bouncer = ["bouncer" 2003 [] [] {}];
     wireguard = ["wireguard" 2004 [] [] {}];
     c_discord = ["c_discord" 2005 [] [] {}];
