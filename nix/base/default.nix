@@ -22,6 +22,7 @@ in rec {
   environment."stub-ld".enable = false;
 
   imports = [
+    ./terminfo.nix
     ./channel.nix
     ./kbd.nix
     ./default_opts.nix
