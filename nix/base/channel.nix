@@ -1,6 +1,6 @@
 {config, ...}:
 let
-  nixVer = "24.11";
+  nixVer = "25.11";
   npkg = name: {
     "${name}" = {
       exact = false;
