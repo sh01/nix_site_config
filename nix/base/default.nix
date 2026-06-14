@@ -96,7 +96,7 @@ in rec {
     shellAliases = environment.shellAliases // {
       h = "fc -l -i 0";
     };
-    interactiveShellInit = "source ${pkgs.zsh-fast-syntax-highlighting}/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh";
+    syntaxHighlighting.enable = true;
     shellInit = (builtins.readFile ./shell_env.sh);
     histFile = "$XDG_STATE_HOME/zsh/history";
   };
