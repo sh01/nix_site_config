@@ -18,6 +18,6 @@ let
     name = hn;
     value = h hn;
   };
-  hostNs = ["keiko" "bw0" "liel" "nova" "uiharu" "jibril" "yalda" "ika" "kokoro"];
+  hostNs = ["keiko" "bw0" "liel" "nova" "uiharu" "jibril" "yalda" "ika" "kokoro" "higurashi"];
 
 in listToAttrs (map hostConfigP hostNs)

@@ -62,6 +62,7 @@ in (l // hrec)) {} [
   [s.wi (aB 65 "yalda") (aSSHed "AAAAC3NzaC1lZDI1NTE5AAAAIP5W68IOU9/E5wcKML27gd5Z3JpmX5nHAeNX8iiNBG1g") (wgk "jZeP7ghMubj37qm4TbmA6BeJghty89OFvhWkklA19HA=") (rWgPeers (peersB ++ ["liel" "jibril"]))]
   [s.wi (aB null "rune") (aSSHed  "AAAAC3NzaC1lZDI1NTE5AAAAILLzM89Ec/M3/jod75DuPVmeZimXEHiSjM+NpKUnsl/p")]
   [s.wi (aB 71 "kokoro") (aSSHed "AAAAC3NzaC1lZDI1NTE5AAAAIHLOr/YaKQo0ryheLf5I5e38ThO/CvooIvoFswbanI6v") (wgk "2dOCVnHylYrHDaoLbvlIA7HSltx79SwP/9lUMqpv6U4=") (rWgPeers ["bw0" "keiko"])]
+  [s.wi (aB null "higurashi")]
   # global
   [s.g (aB 1 "ika") (aSSHed "AAAAC3NzaC1lZDI1NTE5AAAAIOGY7dn1FVGVibtkYwIE+g87mTRG1XE7C8jhAe3mARTv") (wgk "jF4eHAXVdis4fYsYeGTwFquaKDvMh8e5pBYAhUiHXiA=") (aNames [ "ika.r.sh.s" "24.199.109.57"]) (aAddrG "24.199.109.57") (rWgPeers (peersB ++ ["keiko" "liel"]))]
 ])

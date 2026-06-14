@@ -147,7 +147,7 @@ in with pkgs; rec {
     wpa_supplicant
     wirelesstools
     iw
-    firmwareLinuxNonfree
+    linux-firmware
     networkmanager
     networkmanagerapplet
   ];
