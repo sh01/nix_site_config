@@ -16,15 +16,13 @@ in {
     ../../base/nox.nix
     ../../base/hw/intel
     ../../fix
+    (l.call ../../base/std_boot2.nix {structuredExtraConfig = (l.call ./kernel_conf.nix {});})
   ]) ++ (with l.srv; [
     wireguard
   ]);
 
   ### Boot config
   boot = {
-    kernelPackages = pkgs.linuxPackagesFor (l.call ../../base/default_kernel.nix {structuredExtraConfig = (import ./kernel_conf.nix {inherit l lib;});});
-    #kernelPackages = pkgs.linuxPackagesFor (pkgs.linux_latest.override { structuredExtraConfig = (import ./kernel_conf.nix);});
-    blacklistedKernelModules = ["snd" "rfkill" "fjes" "8250_fintek" "eeepc_wmi" "autofs4" "psmouse" "uas"] ++ ["firewire_ohci" "firewire_core" "firewire_sbp2"];
     kernelParams = [
       # Reboot on kernel panic
       "panic=1" "boot.panic_on_fail"
@@ -43,8 +41,6 @@ in {
           keyFileSize = 64;
         };
       };
-      preFailCommands = ''${pkgs.bash}/bin/bash'';
-      supportedFilesystems = ["btrfs"];
     };
 
     loader.grub = {
