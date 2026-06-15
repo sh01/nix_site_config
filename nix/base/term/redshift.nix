@@ -17,7 +17,7 @@ in {
   };
   services.redshift = {
     enable = true;
-    temperature.night = "${tNight}";
+    temperature.night = tNight;
     extraOptions = ["-c" "${rsConf}"];
   };
 }
