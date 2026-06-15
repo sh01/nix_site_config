@@ -6,6 +6,7 @@ in {
   imports = [
     ../../services/prom_exp_node.nix
     ./redshift.nix
+    ./gui_xorg.nix
   ];
 
   services = {
@@ -20,37 +21,13 @@ in {
       touchpad.scrollMethod = "edge";
       mouse.scrollMethod = "edge";
     };
-    displayManager = {
-      sddm = {
-        enable = true;
-        enableHidpi = true;
-      };
-      #defaultSession = "xfce";
-    };
     
     xserver = {
-      enable = true;
-      
-      displayManager = {
-        sx.enable = true;
-        startx.enable = true;
-      };
-      
       desktopManager = {
         xfce = {
-          enable = true;
           enableScreensaver = false;
         };
       };
-      
-      # Broken 2016-04-24 16.03.581.e409886
-      #exportConfiguration = true;
-      serverFlagsSection = ''
-Option "BlankTime" "600"
-Option "StandbyTime" "0"
-Option "SuspendTime" "900"
-Option "OffTime" "1800"
-'';
     };
     
     dnsmasq = {
@@ -66,19 +43,7 @@ Option "OffTime" "1800"
   
   # xsecurelock setup.
   programs = {
-    "xss-lock" = {
-      enable = true;
-      extraOptions = [''-l''];
-      lockerCommand = ''env XSECURELOCK_PASSWORD_PROMPT=time_hex XSECURELOCK_SHOW_DATETIME=1 XSECURELOCK_DATETIME_FORMAT='%%Y-%%m-%%d %%H:%%M:%%S' XSECURELOCK_SHOW_HOSTNAME=1 XSECURELOCK_SHOW_USERNAME=1 ${pkgs.xsecurelock}/bin/xsecurelock'';
-    };
     "nix-index".enable = true;
-  };
-  
-  systemd.user.services."xss-lock" = {
-    startLimitIntervalSec = 0;
-    serviceConfig = {
-      RestartSec = "2s";
-    };
   };
   
   networking = {
