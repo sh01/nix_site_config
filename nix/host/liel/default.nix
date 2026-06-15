@@ -262,6 +262,7 @@ DocumentRoot ${pkgs.element-web}
         rpc-whitelist-enabled = true;
       };
       performanceNetParameters = true;
+      package = pkgs.transmission_4;
     };
     systemd.services.transmission.serviceConfig = {
       # Default pre-startup script does not respect any local changes, but auth credentials do not belong into nix store. Disable the script here.
