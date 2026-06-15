@@ -71,15 +71,19 @@ in rec {
     grep = "grep --color=auto";
     ls = "ls --color=auto --time-style=long-iso";
     eza = "eza --time-style=long-iso";
+    ezl = "eza --long";
+    ezT = "eza --tree";
+    ezlT = "eza --long --tree";
+    
     hd = "hexdump -C";
     he = "hexedit --color";
-
+    
     ne = "PAGER=cat nix-env";
     ns = "PAGER=cat nix-store";
     nix = "PAGER=cat nix";
     
     jctl = "journalctl -o short-iso --no-hostname";
-
+    
     mp2mca = "mplayer2 -af resample=48000:1:2,hrtf -channels 6";
     ga = "git-annex";
   };
