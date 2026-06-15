@@ -5,6 +5,7 @@ let
 in {
   imports = [
     ../../services/prom_exp_node.nix
+    ./redshift.nix
   ];
 
   services = {
