@@ -27,6 +27,7 @@
   ## toolkits
   # gnome3.gtk
   ncurses5
+  ncurses6
   gnome2.GConf pango.out glib gtk2-x11 gtk3-x11
   glib.out
   icu
