@@ -1,12 +1,5 @@
 {pkgs, ...}: {
   services = {
-    displayManager = {
-      sddm = {
-        enable = true;
-        enableHidpi = true;
-      };
-    };
-    
     xserver = {
       enable = true;
       
