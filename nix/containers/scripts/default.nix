@@ -1,13 +1,22 @@
 {pkgs, l, ...}: let
-  inherit (pkgs) writeShellApplication replaceVars;
+  inherit (pkgs) writeShellApplication replaceVarsWith;
   inherit (l.lib) subScript subInts;
   inherit (pkgs.xorg) xauth;
 
-  fPatchXauth = replaceVars ./patch_xauth.py subInts.py;
-  fSetupAuth = replaceVars ./setup_cont_auth.sh ({
-    xauth = "${pkgs.xorg.xauth}/bin/xauth";
-    inherit fPatchXauth;
-  } // subInts.bash);
+  fPatchXauth = replaceVarsWith {
+    src = ./patch_xauth.py;
+    replacements = subInts.py;
+    isExecutable = true;
+  };
+  
+  fSetupAuth = replaceVarsWith {
+    src = ./setup_cont_auth.sh;
+    replacements = {
+      xauth = "${pkgs.xorg.xauth}/bin/xauth";
+      inherit fPatchXauth;
+    } // subInts.bash;
+    isExecutable = true;
+  };
 in {
   inherit fSetupAuth;
 }
