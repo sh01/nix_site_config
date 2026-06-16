@@ -165,7 +165,7 @@ in rec {
         "-p"
         "--ignore-root-user"
         "--prefer" "((^|/)(gcc|cc1plus|clang|ld|make|java|chromium|zip|wine|Warframe))|(build|exe$|windows)"
-        "--avoid" "(^|/)(sshd|systemd|zsh|tilda)"
+        "--avoid" "(^|/)(sshd|tmux|zellij|greetd|systemd|zsh|kitty|kitten)"
       ];
     };
 
