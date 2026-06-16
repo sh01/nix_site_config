@@ -136,10 +136,11 @@ in with pkgs; rec {
     # Borked in 24.05
     #wireshark-cli
     stress-ng
+    stressapptest
   ];
 
   cliMisc = P "cliMisc" [
-    #xonsh # 18.09: Borked.
+    xonsh
     which # xonsh startup dependency
   ];
   
