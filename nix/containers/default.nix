@@ -201,7 +201,10 @@ in rec {
 
   termC = ssh_pub: with (c [ssh_pub.root] ssh_pub.cont_users); let
   in
-    foldl' recursiveUpdate {} [prsw prsw_net browsers];
+    foldl' recursiveUpdate {} [
+      prsw prsw_net
+      browsers
+    ];
 
   # TODO-maybe: Add some more functional way to derive this config.
   sshConfig = ''
