@@ -1,6 +1,6 @@
-XDG_DESKTOP_DIR=.xdg/desktop
-XDG_DOCUMENTS_DIR=.xdg/documents
-XDG_DOWNLOAD_DIR=.xdg/downloads
-XDG_MUSIC_DIR=.xdg/music
-XDG_PICTURES_DIR=.xdg/pictures
-XDG_VIDEOS_DIR=.xdg/video
+DESKTOP=.xdg/desktop
+DOCUMENTS=.xdg/documents
+DOWNLOAD=.xdg/downloads
+MUSIC=.xdg/music
+PICTURES=.xdg/pictures
+VIDEOS=.xdg/video
