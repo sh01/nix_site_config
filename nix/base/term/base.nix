@@ -7,8 +7,7 @@ in {
     ../../services/prom_exp_node.nix
     ./redshift.nix
     ./gui_xorg.nix
-    ./login/greetd.nix
-    ./login/text_session.nix
+    (l.call ./login)
   ];
 
   services = {
