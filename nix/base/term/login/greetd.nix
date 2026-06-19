@@ -11,6 +11,7 @@ let
   settingsFormat = pkgs.formats.toml {};
   xinit = writeShellScript "xinit.sh" ''
 systemctl --user import-environment DISPLAY XAUTHORITY XDG_SESSION_ID XDG_VTNR XDG_SEAT XDG_SEAT_PATH XDG_SESSION_DESKTOP XDG_CURRENT_DESKTOP
+systemctl --user start nixos-fake-graphical-session.target
 exec "$@"
 '';
   xsWrap = writeShellScript "run_x11.sh" ''
