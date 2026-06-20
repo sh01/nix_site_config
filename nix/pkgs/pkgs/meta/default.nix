@@ -96,6 +96,8 @@ in with pkgs; rec {
     usbutils
     cpufrequtils
     lm_sensors
+    lshw
+    inxi
     
     mdadm
     gptfdisk
