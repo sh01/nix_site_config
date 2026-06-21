@@ -78,6 +78,7 @@ in with pkgs; rec {
     netcat
     net-tools
     socat
+    ptcpdump
     tcpdump
     traceroute
     tunctl
