@@ -34,7 +34,7 @@ in {
   users = l.lib.mkUserGroups (with l.vars.userSpecs {}; [wireguard]);
   
   systemd.services = {
-    "nftables.service" = {
+    "nftables" = {
       after = ["sys-devices-virtual-net-c_wg0.device"];
     };
     "${sn0}" = {
