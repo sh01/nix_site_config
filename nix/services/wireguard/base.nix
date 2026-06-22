@@ -36,6 +36,11 @@ in {
   systemd.services = {
     "nftables" = {
       after = ["sys-devices-virtual-net-c_wg0.device"];
+      startLimitIntervalSec = 0;
+      serviceConfig = {
+        Restart = "on-failure";
+        RestartSec = "1s";
+      };
     };
     "${sn0}" = {
       after = ["network.target"];
