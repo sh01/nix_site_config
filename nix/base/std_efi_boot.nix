@@ -1,4 +1,10 @@
-{pkgs, lib, structuredExtraConfig, ...}: {
+{config, pkgs, lib, structuredExtraConfig, ...}: let
+  inherit (lib) mkForce mkDefault;
+  fsS = {
+    btrfs = true;
+    zfs = mkForce false;
+  };
+in {
   imports = [
     (import ./std_boot2.nix {inherit pkgs structuredExtraConfig;})
   ];
@@ -13,10 +19,12 @@
           keyFileSize = pkgs.lib.mkDefault 64;
         };
       };
+      supportedFilesystems = fsS;
     };
+    supportedFilesystems = fsS;
     
     loader.efi = {
-      #canTouchEfiVariables = true;
+      canTouchEfiVariables = mkDefault false;
       efiSysMountPoint = "/boot";
     };
     
@@ -24,11 +32,11 @@
       enable = true;
       copyKernels = true;
       device = "nodev";
-      # memtest86.enable = true;
+      memtest86.enable = true;
       splashImage = null;
       
       efiSupport = true;
-      efiInstallAsRemovable = true;
+      efiInstallAsRemovable = !config.boot.loader.efi.canTouchEfiVariables;
     };
   };
   

@@ -27,17 +27,19 @@ for pa in "/home/prsw" "/home/prsw_net"; do
 done'';});
   };
   ssh_pub = (import ../../base/ssh_pub.nix).yalda;
+  kconf = import ./kernel_conf.nix {inherit l lib;};
 in rec {
   imports = (with l.conf; [
     default
     site
     (l.call ./hardware-configuration.nix)
-    (l.call ../../base/term/boot.nix)
+    #(l.call ../../base/term/boot.nix)
     ../../base/hw/intel
     ../../base/hw/logitech_marble.nix
     (l.call ../../base/term/desktop.nix)
     (l.call ../../base/term/gaming_box.nix)
     (cont.termC ssh_pub)
+    (l.call ../../base/std_efi_boot.nix {structuredExtraConfig = kconf;})
     ../../base/term/game_pads.nix
     ../../fix
   ]) ++ [l.srv.wireguard];
@@ -45,9 +47,12 @@ in rec {
   # hardware: RAM constraints
   nix.settings.cores = 3;
   nix.settings.max-jobs = 2;
-  
-  boot.loader.grub.enable = false;
-  boot.kernelPackages = pkgs.linuxPackagesFor (l.call ../../base/default_kernel.nix {structuredExtraConfig = (import ./kernel_conf.nix {inherit l lib;});});
+
+  boot = {
+    initrd.luks.devices."root".device = "/dev/disk/by-partlabel/yalda_root";
+    loader.efi.canTouchEfiVariables = true;
+  };
+  #boot.kernelPackages = pkgs.linuxPackagesFor (l.call ../../base/default_kernel.nix {structuredExtraConfig = kconf;});
     
   ##### Host id stuff
   networking = l.netHostInfo // {
@@ -113,7 +118,8 @@ sleep 2 # wait for kernel to link disk label
     baseOpts = ["noatime" "nodiratime"];
     btrfsOpts = baseOpts ++ ["space_cache=v2" "autodefrag" "discard=async"];
   in {
-    "/" = { label = "yalda_root"; options=btrfsOpts;};
+    "/" = { device = "/dev/mapper/yalda_r0-root"; options=btrfsOpts;};
+    "/boot" = { device = "/dev/disk/by-partlabel/yalda_ESP_0"; options=baseOpts;};
     "/mnt/ys1" = { device = "/dev/mapper/ys1"; options=btrfsOpts ++ ["noauto" "nossd"]; };
   };
   
