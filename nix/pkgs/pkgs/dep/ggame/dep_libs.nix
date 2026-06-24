@@ -3,7 +3,7 @@
   glibc libcxx stdenv.cc.cc curl.out glew.out glew110.out libpng zlib freetype eject bzip2.out xz.out gmp
   libpng12 # Portal 1
   # strings
-  libidn
+  libidn2
   # Device access
   udev
   libpciaccess
