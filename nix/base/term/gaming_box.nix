@@ -5,8 +5,7 @@ let
   nft = l.call ../../base/nft.nix {};
 in {
   imports = [
-    ../sys_pulseaudio.nix
-    ../sys_pulseaudio_user.nix
+    ../sys_pipewire.nix
     l.ntpClient
   ];
   networking = {

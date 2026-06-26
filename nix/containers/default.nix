@@ -14,6 +14,7 @@ let
     #};
     "/home/stash".isReadOnly = true;
     "/run/pulse".isReadOnly = false;
+    "/run/pipewire".isReadOnly = false;
   } // emounts;
   devMounts = {
     "/dev/dri".isReadOnly = true;

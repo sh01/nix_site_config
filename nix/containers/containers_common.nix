@@ -3,6 +3,7 @@ let
 in {
   imports = [
     ../base/sys_pulseaudio_user.nix
+    ../base/sys_pipewire_user.nix
   ];
   environment.etc."resolv.conf" = l.dns.resolvConfCont;
   boot = {

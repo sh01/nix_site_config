@@ -12,19 +12,20 @@ in {
     ratheka_keys = keys.ratheka or [ssh_pub.gungnir.ratheka];
     ilzo_keys = keys.rtanen or [ssh_pub.euphorbia.rtanen];
     sophia_keys = keys.sophia or [ssh_pub.sophia_wot];
+    audio = ["audio" "pipewire" "pulse-access"];
   in rec {
-    sh = ["sh" 1000 (["wheel" "nix-users" "audio" "video" "sh_x" "stash" "pulse-access" "game_pad" "input_game"] ++ (u2g.sh or [])) sh_keys {}];
+    sh = ["sh" 1000 (["wheel" "nix-users" "video" "sh_x" "stash" "game_pad" "input_game"] ++ audio ++ (u2g.sh or [])) sh_keys {}];
     sh_kokoro = ["sh_kokoro" 1009 (["wheel" "nix-users" "stash"] ++ (u2g.sh or [])) [ssh_pub.kokoro.root] {}];
-    sophia = ["sophia" 1006 (["nix-users" "audio" "video" "stash" "pulse-access" "game_pad" "input_game"] ++ (u2g.sh or [])) sophia_keys {}];
-    ilzo = ["ilzo" 1007 ["nix-users" "audio" "stash" "pulse-access"] ilzo_keys {}];
-    ratheka = ["ratheka" 1008 ["audio" "video" "stash" "pulse-access"] ratheka_keys {}];
+    sophia = ["sophia" 1006 (["nix-users" "video" "stash" "game_pad" "input_game"] ++ audio ++ (u2g.sh or [])) sophia_keys {}];
+    ilzo = ["ilzo" 1007 (["nix-users" "stash"] ++ audio) ilzo_keys {}];
+    ratheka = ["ratheka" 1008 (["video" "stash"] ++ audio) ratheka_keys {}];
     #root_sh = ["root_sh" 0 (["wheel" "root"]) sh_keys {home = "/root/sh";}];
-    prsw = ["prsw" 1001 (["audio" "video" "sh_x" "stash" "pulse-access" "input_game"] ++ (u2g.prsw or [])) (keys.sh_prsw or []) {}];
-    prsw_net = ["prsw_net" 1005 ["audio" "video" "sh_x" "stash" "pulse-access" "input_game"] (keys.sh_prsw or []) {}];
+    prsw = ["prsw" 1001 (["video" "sh_x" "stash" "input_game"] ++ audio ++ (u2g.prsw or [])) (keys.sh_prsw or []) {}];
+    prsw_net = ["prsw_net" 1005 (["video" "sh_x" "stash" "input_game"] ++ audio) (keys.sh_prsw or []) {}];
     sh_x = ["sh_x" 1002 [] [] {}];
     sh_cbrowser = ["browsers_sh" 1003 ["sh_x"] (keys.sh_cbrowser or []) {home="/home/browsers/sh";}];
     stash = ["stash" 1004 [] (sh_keys ++ [ssh_pub.keiko.root]) {}];
-    alyssa_calvaria = ["alyssa" 1205 ["audio" "video" "pulse-access"] [ssh_pub.calvaria.alyssa ssh_pub.zeno.alyssa ssh_pub.aoko.alyssa] {}];
+    alyssa_calvaria = ["alyssa" 1205 (["video"] ++ audio) [ssh_pub.calvaria.alyssa ssh_pub.zeno.alyssa ssh_pub.aoko.alyssa] {}];
     alyssa = ["alyssa" 1205 [] [ssh_pub.zeno.alyssa ssh_pub.aoko.alyssa] {}];
 
     ### Host-user remote sets

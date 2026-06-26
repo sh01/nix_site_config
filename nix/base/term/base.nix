@@ -1,5 +1,6 @@
-{pkgs, l, ...}:
+{pkgs, config, l, ...}:
 let
+  inherit (pkgs.lib) mkDefault;
   slib = (l.call ../../lib {});
   vars = (l.call ../../base/vars.nix {});
 in {
@@ -8,12 +9,13 @@ in {
     ./redshift.nix
     ./gui_xorg.nix
     (l.call ./login)
+    ../sys_pipewire_user.nix
+    ../sys_pulseaudio_user.nix
   ];
 
   services = {
-    pipewire.enable = false;
     pulseaudio = {
-      enable = true;
+      enable = !config.services.pipewire.enable;
       support32Bit = true;
     };
     

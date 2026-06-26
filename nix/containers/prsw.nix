@@ -9,7 +9,7 @@ in {
     default
     ../base/default_fonts.nix
     site
-    ../base/alsa2pulse.nix
+    ../base/alsa2pipewire.nix
     (l.call ./containers_common.nix)
     (l.call ../pkgs/pkgs/dep/ggame/config_ld.nix)
   ];
