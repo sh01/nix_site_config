@@ -240,6 +240,8 @@ in with pkgs; rec {
     #clementine
     hexchat
     pavucontrol
+    pwvucontrol
+    wiremix
     #anki
   ];
 
