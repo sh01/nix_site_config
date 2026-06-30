@@ -86,6 +86,7 @@ in with pkgs; rec {
     whois
     ebtables
     nftables
+    dhcpcd
     #(pkgs.callPackage ../nftables-0.9.2/default.nix {})
     iftop
     dnsutils
@@ -319,6 +320,7 @@ in with pkgs; rec {
     kitty
     (pkgs.callPackage ../kde_conf {})
     (pkgs.callPackage ../scripts {})
+    engage
   ];
 
   sys_terminal_wired = P "sys_terminal_wired" [
