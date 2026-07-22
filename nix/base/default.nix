@@ -70,6 +70,7 @@ in rec {
   environment.shellAliases = {
     grep = "grep --color=auto";
     ls = "ls --color=auto --time-style=long-iso";
+    "vulnix-s" = "/run/current-system/sw/bin/vulnix -w /etc/vulnix/whitelist_default --system";
     eza = "eza --time-style=long-iso";
     ezl = "eza --long";
     ezT = "eza --tree";

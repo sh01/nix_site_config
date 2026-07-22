@@ -57,6 +57,7 @@ in with pkgs; rec {
     nix-output-monitor
     jq
     nixos-rebuild-ng
+    vulnix
 
     emacs_packages
 
