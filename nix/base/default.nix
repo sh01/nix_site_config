@@ -76,6 +76,8 @@ in rec {
     ezT = "eza --tree";
     ezlT = "eza --long --tree";
     
+    up = "PAGER=cat";
+    
     hd = "hexdump -C";
     he = "hexedit --color";
     
