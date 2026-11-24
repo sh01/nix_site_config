@@ -23,7 +23,7 @@ in {
     prsw = ["prsw" 1001 (["video" "sh_x" "stash" "input_game"] ++ audio ++ (u2g.prsw or [])) (keys.sh_prsw or []) {}];
     prsw_net = ["prsw_net" 1005 (["video" "sh_x" "stash" "input_game"] ++ audio) (keys.sh_prsw or []) {}];
     sh_x = ["sh_x" 1002 [] [] {}];
-    sh_cbrowser = ["browsers_sh" 1003 ["sh_x"] (keys.sh_cbrowser or []) {home="/home/browsers/sh";}];
+    sh_cbrowser = ["browsers" 1003 ["sh_x"] (keys.sh_cbrowser or []) {home="/home/browsers/sh";}];
     stash = ["stash" 1004 [] (sh_keys ++ [ssh_pub.keiko.root]) {}];
     alyssa_calvaria = ["alyssa" 1205 (["video"] ++ audio) [ssh_pub.calvaria.alyssa ssh_pub.zeno.alyssa ssh_pub.aoko.alyssa] {}];
     alyssa = ["alyssa" 1205 [] [ssh_pub.zeno.alyssa ssh_pub.aoko.alyssa] {}];

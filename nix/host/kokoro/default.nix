@@ -4,6 +4,7 @@
 let
   inherit (lib) mkForce mkMerge;
   ssh_pub = (import ../../base/ssh_pub.nix);
+  cont = (l.call ../../containers {});
 in rec {
   imports = with l.conf; [
     default
@@ -13,7 +14,7 @@ in rec {
     (l.call ../../base/term/desktop.nix)
     (l.call ../../base/std_efi_boot.nix {structuredExtraConfig=(l.call ./kernel_conf.nix {});})
     #(l.call ../../base/term/gaming_box.nix)
-    ((l.call ../../containers {}).termC ssh_pub.kokoro)
+    (cont.termC ssh_pub.kokoro)
     (l.call ../../base/libinput_kb.nix)
   ] ++ [l.srv.wireguard];
   
@@ -43,13 +44,15 @@ in rec {
     };
   
   };
-  systemd.network = l.netX "eth_lan" // {
+  systemd = {
+    network = l.netX "eth_lan" // {
     #networks."x" = {
       #address = [];
       #routes = [];
       #DHCP = "yes";
     #};
-  };
+    };
+  } // cont.termS;
 
   services.pulseaudio.enable = mkForce false;
   #hardware.trackpoint = {
