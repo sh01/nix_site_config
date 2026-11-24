@@ -1,7 +1,8 @@
-{ pkgs, sysPkgs, rks, uks, srvs, l, ...}:
+{ lib, pkgs, sysPkgs, rks, uks, srvs, l, idx, ...}:
 let
   vars = l.vars;
   slib = (l.call ../lib {});
+  inherit (lib.trivial) toHexString;
 in {
   imports = with l.conf; [
     default
@@ -24,7 +25,25 @@ in {
 
   environment.etc."resolv.conf" = l.dns.resolvConfCont;
   networking = {
+    firewall.enable = false;
+    useNetworkd = true;
     search = l.dns.conf.search;
+  };
+  systemd.network.networks = {
+    "localhost" = {
+      matchConfig = { Name = "eth0"; };
+      networkConfig = {
+        ConfigureWithoutCarrier = true;
+      };
+      enable = true;
+      address = ["10.231.1.${toString idx}/24" "fd00:ffff::${toHexString idx}/64"];
+      routes = [{
+        Gateway = "10.231.1.1";
+      } {
+        Destination = "fd9d:1852:3555::/48";
+        Gateway = "fd00:ffff::1";
+      }];
+    };
   };
 
   environment.systemPackages = with pkgs; [

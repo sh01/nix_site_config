@@ -13,6 +13,12 @@ table inet filter0 {
 		type filter hook output priority 0; policy accept;
 	}
 
+  chain l_forward {
+    type filter hook forward priority filter; policy drop;
+    iifname "ve-browsers" counter accept
+    oifname "ve-browsers" counter goto notnew
+    iif "c_wg0" counter goto notnew
+  }
   chain wg0_in {
     ip version 4 counter goto block
     # Prometheus exporters
@@ -39,5 +45,12 @@ table inet filter0 {
 		counter reject
 		counter drop
 	}
+}
+
+table inet nat {
+  chain postrouting {
+    type nat hook postrouting priority filter; policy accept;
+    oifname "eth_lan" masquerade
+  }
 }
 ''
