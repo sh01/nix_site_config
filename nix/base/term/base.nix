@@ -8,6 +8,7 @@ in {
     ../../services/prom_exp_node.nix
     ./redshift.nix
     ./gui_xorg.nix
+    ./gui_wayland.nix
     (l.call ./login)
     ../sys_pipewire_user.nix
     ../sys_pulseaudio_user.nix
