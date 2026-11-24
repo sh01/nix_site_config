@@ -16,9 +16,10 @@ in rec {
     cont_users = [sh sophia];
   };
   
-  kokoro = {
+  kokoro = rec {
     root = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIQTXd11vOlBzmKHuO4SAdK96bGhk9gfq39cNq9Ufsjt root@kokoro";
     sh = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKmL3vdvRy2baTh/wJTRB5kLOgJAUEfgjBvoicrAYx4Z sh@kokoro";
+    cont_users = [sh];
   };
 
   rune = rec {
