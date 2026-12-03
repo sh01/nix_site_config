@@ -175,6 +175,11 @@ in rec {
     openssh = {
       enable = true;
       settings.PasswordAuthentication = false;
+      hostKeys = [
+        { path = "/etc/ssh/ssh_host_mldsa44_ed25519_key"; type = "mldsa44-ed25519"; }
+        { bits = 4096; path = "/etc/ssh/ssh_host_rsa_key"; type = "rsa"; }
+        { path = "/etc/ssh/ssh_host_ed25519_key"; type = "ed25519"; }
+      ];
     };
 
     # NTP

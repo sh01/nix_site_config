@@ -31,6 +31,7 @@
   aNames = n: { names = n; };
   aSSH = k: {hk_ssh = k; };
   aSSHed = k: aSSH ("ssh-ed25519 ${k}");
+  aSSHml = k: aSSH ("ssh-mldsa44-ed25519 ${k}");
   aSite = site: {site_name=site;};
   aAddrG = addr: {addr_global = addr;};
 
@@ -61,7 +62,8 @@ in (l // hrec)) {} [
   [s.wi (aB 70 "jibril") (aSSHed "AAAAC3NzaC1lZDI1NTE5AAAAICfg4VA93VLZAiO+ObZxUEDU8nf089bdI/QMPAeCIjno") (wgk "J3+rkgp9k0bgydu/S1g+UKmg3gkdaS2m86Saajrh+R8=") (rWgPeers (peersB ++ ["liel" "yalda"])) {addr_local="10.17.2.70";}]
   [s.wi (aB 65 "yalda") (aSSHed "AAAAC3NzaC1lZDI1NTE5AAAAIP5W68IOU9/E5wcKML27gd5Z3JpmX5nHAeNX8iiNBG1g") (wgk "jZeP7ghMubj37qm4TbmA6BeJghty89OFvhWkklA19HA=") (rWgPeers (peersB ++ ["liel" "jibril"]))]
   [s.wi (aB null "rune") (aSSHed  "AAAAC3NzaC1lZDI1NTE5AAAAILLzM89Ec/M3/jod75DuPVmeZimXEHiSjM+NpKUnsl/p")]
-  [s.wi (aB 71 "kokoro") (aSSHed "AAAAC3NzaC1lZDI1NTE5AAAAIHLOr/YaKQo0ryheLf5I5e38ThO/CvooIvoFswbanI6v") (wgk "2dOCVnHylYrHDaoLbvlIA7HSltx79SwP/9lUMqpv6U4=") (rWgPeers ["bw0" "keiko"])]
+  [s.wi (aB 71 "kokoro") (aSSHml "AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTkAAAVA3AdkOmEsh255h7NMfDancuFjoaU/qKgmhAQUh9Y2uADGzVKUTa/Rfwd4ENlq53boVF3UDOmExUVFc9yAourCvu4GBe/fDafZUDjMBJnUBFuqFIyA5+xSWcayWzA2vQL4phtoW32BoHNa578Df6qUJk5sd9lbKW6+ApTr+UsRlJMV5pC1OfsA3JOQvFvVbA1w6Khd4s3OfCZlj6BpKpjIbML0/r8jKGyk1hqTOPS7bVGFu+s6taNEiQHQ/SDJ8QEbO1UqfZpS5+HEYQGak7p+jw+17IWnGxHnwLuZk2DzOR22xu+TrnqrFGQ2dUA3CXIBlPC+CYlPn7q7EBzMuOBL/KRrkI8abhHohTRyovrj3DAJZ4uYh1FdZKzAWMaysMT1TJjYIDi/gJ8ieVXzk4y9hXpX6s5wADzKk9BFiqq/GPyglbEljT38cWAwCg8YflCQWQgsjd1hNaTSLyDqm35D3EXl5m62RbErTdkuDREfAVmaR7lH/oNVYUDbGd5Ts72Bxo388j46uQMI+WRALqqGxP86EMgmIm5684+ehBJpXYX7Kd8i6d4sEDTxQ2/D0/gZMrUdfZGCqFBtWzhoC3vrknra1N3gGHy6FjlcCjbuXz4Ba/oGPZpz2DGoTsoKTaXuQSjuEvPzOyhXD32WrlXlaq4R+kjclrFoCm1Bf2q6F0gFn9kKZffPP8Qlc+NaJ42foS3bls9fkycWUJVAGwXRjvvXInEsY+DJyH7DcJJxMucLhgvJ+k6ZQs0YHuIOSOCnZ0eNRpVwg4eprXaAzjx3sFaCxqVHPSk/VI1dSwAStvuNCZoFb7gmmwppV1zJtPCXjA2eNiY8bdQKd9AumeYKH9KJbBgA3dmxBP31ycbihtNKamx6IebzzGA945yJcLHa4g+zjyt10QELyciXeaGjlsO68eMq0AsV5qObdmRh1C1gQKDaBkaSl8wsP6hrdn98K7fpJ27kM8tc6UBCxUJMFo0r5/zTMITl5GpXSTP82e0r158IwXq5Ihpl7YxB22A5j4fvcPLcKNtzVGD2dM3Z8ttDkj7eeN5ecQsYvZAJlCm2t7Wf46vVw3SjaxD8SV4SjgfgsrXT6npyqTIZwqKiFG7mgf379gcen15JZymgY8/JA/VAtSD5NfStOquQ4XfRAFjR7QQ320aZDmHJu+v9YjIjEIg9C2DoaEguymxOewckrgFYn5ikdsWhlAFyKEhkiJyvW937lesMwanQxBQaONsC394gvLNfOyEsAYQzDCe99JJQyo65b6kPhNxSEC5lyVcJvPRMBubd2nfJV5hj6QHNZv7Qzj91Kego9RqY6B3cz1Asuk604RwVtKZ9kzBSYgc3Gd0x9L71FZGHc9p8p1Wr0LvNuIw5Kpww11XrGGIzawW6YMo3l0ioA7qIrvgDoygJpnaB3BQel0TYjIzvPlG/fuxO+sqEXCzMzR/AFvM819TChjrjakIUfohxUSs4iUA6og2USV5GqSX95K1YvNb5tD0gGj36tulXeLSKsFVMxoO2eZmj7pv7IMdnmSvORl+fFkUPUUBsb91ysI6+gGyA8pqP7ZBjc1dz51afhX9F0wz97bdmjwqcBZN1iNE+z1oh1SzljaeX08vBnOfbdM5ctAqklzCo55JndZcj+Gx9kUdX1fJnqgxDbnfeA6dx7G3IdntMyCuX6NTrUDupnf/5ov0+vsQfAdtFL4Se+8xXG86f3oeHY5bLPZ80S0CQcfaZL50oABrd1zKzid3ZggVeKNA6XK/uDkmVOkar0QqROSdf5L30yXcYp+IGWBEn
+") (wgk "2dOCVnHylYrHDaoLbvlIA7HSltx79SwP/9lUMqpv6U4=") (rWgPeers ["bw0" "keiko"])]
   [s.wi (aB null "higurashi")]
   # global
   [s.g (aB 1 "ika") (aSSHed "AAAAC3NzaC1lZDI1NTE5AAAAIOGY7dn1FVGVibtkYwIE+g87mTRG1XE7C8jhAe3mARTv") (wgk "jF4eHAXVdis4fYsYeGTwFquaKDvMh8e5pBYAhUiHXiA=") (aNames [ "ika.r.sh.s" "24.199.109.57"]) (aAddrG "24.199.109.57") (rWgPeers (peersB ++ ["keiko" "liel"]))]
