@@ -14,7 +14,7 @@ in rec {
     (l.call ../../base/term/desktop.nix)
     (l.call ../../base/std_efi_boot.nix {structuredExtraConfig=(l.call ./kernel_conf.nix {});})
     #(l.call ../../base/term/gaming_box.nix)
-    (cont.termC ssh_pub.kokoro)
+    (cont.termCBrowsers ssh_pub.kokoro)
     (l.call ../../base/libinput_kb.nix)
   ] ++ [l.srv.wireguard];
   

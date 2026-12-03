@@ -70,16 +70,16 @@ in rec {
     gamescope
     dxvk_2
     vkd3d-proton
-
+    
     lutris-free
-
+    
     # Minecraft 1.12.2
     SH_dep_java8
     # Minecraft 1.18.2
     SH_dep_java17
     # Minecraft 1.21.1 server
     SH_dep_java21
-
+    
     winetricks
     vulkan-loader
     vulkan-tools
@@ -200,8 +200,10 @@ in rec {
     };
   };
 
-  termC = ssh_pub: with (c [ssh_pub.root] ssh_pub.cont_users); let
-  in
+  _termNS = ssh_pub: (c [ssh_pub.root] ssh_pub.cont_users);
+  termCBrowsers = ssh_pub: with (_termNS ssh_pub); foldl' recursiveUpdate {} [browsers];
+  
+  termC = ssh_pub: with (_termNS ssh_pub);
     foldl' recursiveUpdate {} [
       prsw prsw_net
       browsers
