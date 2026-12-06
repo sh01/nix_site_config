@@ -10,7 +10,7 @@ in {
   let
     sh_keys = keys.sh or [ssh_pub.sh_allison ssh_pub.kokoro.sh];
     ratheka_keys = keys.ratheka or [ssh_pub.gungnir.ratheka];
-    ilzo_keys = keys.rtanen or [ssh_pub.euphorbia.rtanen];
+    ilzo_keys = keys.rtanen or [ssh_pub.aeonium.ilzo];
     sophia_keys = keys.sophia or [ssh_pub.sophia_wot];
     audio = ["audio" "pipewire" "pulse-access"];
   in rec {
