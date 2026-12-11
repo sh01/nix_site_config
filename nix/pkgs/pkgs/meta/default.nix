@@ -322,6 +322,8 @@ in with pkgs; rec {
     (pkgs.callPackage ../kde_conf {})
     (pkgs.callPackage ../scripts {})
     engage
+
+    xclip xsel
   ];
 
   sys_terminal_wired = P "sys_terminal_wired" [

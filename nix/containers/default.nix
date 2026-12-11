@@ -57,6 +57,8 @@ in rec {
     #unar
     unzip
     p7zip
+
+    xclip xsel
   ];
   sysPkgsPrsw = sysPkgsBase ++ (with lpkgs; let
     wineA = x: x.override {netapiSupport = false;};
